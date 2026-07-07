@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="rankings_master">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/tennis/csv/rankings_master.zip!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
