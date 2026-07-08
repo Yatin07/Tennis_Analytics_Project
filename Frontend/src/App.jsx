@@ -2,99 +2,158 @@ import React, { useState, useEffect } from 'react';
 import './App.css';
 
 function App() {
-  // 1. STATE: We use useState to hold the data we get from the backend.
-  // We start with an empty array [] because we have no players yet.
   const [players, setPlayers] = useState([]);
-  
-  // We also keep track of whether the data is currently loading.
   const [loading, setLoading] = useState(true);
 
-  // 2. EFFECT: useEffect runs specific code exactly once when the page first loads.
   useEffect(() => {
-    // We define an async function to go fetch the data over the internet/network
     const fetchRankings = async () => {
       try {
-        // Go to our FastAPI backend and ask for the top 15 rankings
-        const response = await fetch('http://localhost:8000/rankings?limit=15');
+        const response = await fetch('http://localhost:8000/rankings?limit=10');
         const json = await response.json();
-        
-        // Save the data into our 'players' state variable
         setPlayers(json.data);
       } catch (error) {
-        console.error("Failed to fetch rankings:", error);
+        console.error("Failed to fetch:", error);
       } finally {
-        // Whether it succeeded or failed, we are no longer loading
         setLoading(false);
       }
     };
-
-    // Execute the function we just defined
     fetchRankings();
-  }, []); // The empty bracket [] means "Only do this ONCE when the app starts"
+  }, []);
 
   return (
-    <div className="app-container">
-      {/* Sidebar Navigation */}
+    <div className="app-layout">
+      {/* Sidebar */}
       <aside className="sidebar">
-        <div>
-          <h2 className="title-gradient">ATP Analytics</h2>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.875rem', marginTop: '8px' }}>
-            Pro Tennis Dashboard
-          </p>
+        <div className="sidebar-logo">ACE ANALYTICS</div>
+        <div style={{ padding: '0 24px', marginBottom: '32px', fontSize: '0.75rem', color: 'var(--text-secondary)' }}>
+          V2.4.0-STABLE
         </div>
         
-        <nav style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <a href="#" style={{ color: 'var(--accent-primary)', textDecoration: 'none', fontWeight: 500 }}>
-            Global Overview
-          </a>
-          <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
-            Player Profiles
-          </a>
-          <a href="#" style={{ color: 'var(--text-secondary)', textDecoration: 'none' }}>
-            Head-to-Head
-          </a>
+        <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <a className="nav-item">Dashboard</a>
+          <a className="nav-item active">Global Rankings</a>
+          <a className="nav-item">Player Performance</a>
+          <a className="nav-item">H2H Analysis</a>
+          <a className="nav-item">Tournament Data</a>
         </nav>
       </aside>
 
-      {/* Main Content Area */}
-      <main className="main-content">
-        <header style={{ marginBottom: '40px' }}>
-          <h1>Dashboard Overview</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>Welcome to the next generation of tennis analytics.</p>
+      {/* Main Area */}
+      <div className="main-area">
+        {/* Topbar */}
+        <header className="topbar">
+          <input type="text" className="search-bar" placeholder="Search Player, Tournament, or Stat..." />
+          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
+            <span style={{ color: 'var(--text-secondary)' }}>🔔</span>
+            <span style={{ color: 'var(--text-secondary)' }}>⚙️</span>
+            <div style={{ width: '32px', height: '32px', backgroundColor: 'var(--border-light)', borderRadius: '50%' }}></div>
+          </div>
         </header>
 
-        {/* The Data Table inside our Glass Panel */}
-        <div className="glass-panel" style={{ padding: '32px' }}>
-          <h2 style={{ marginBottom: '24px' }}>Top ATP Rankings</h2>
+        {/* Content Scroll */}
+        <main className="content-scroll">
           
-          {loading ? (
-            <p>Loading rankings from database...</p>
-          ) : (
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}>
-                  <th style={{ padding: '12px 8px' }}>Rank</th>
-                  <th style={{ padding: '12px 8px' }}>Player Name</th>
-                  <th style={{ padding: '12px 8px' }}>Country</th>
-                  <th style={{ padding: '12px 8px' }}>Height (cm)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {players.map((player, index) => (
-                  <tr key={player.id} style={{ borderBottom: '1px solid var(--glass-border)' }}>
-                    <td style={{ padding: '16px 8px', fontWeight: 'bold' }}>{index + 1}</td>
-                    <td style={{ padding: '16px 8px' }}>
-                      {player.first_name} {player.last_name}
-                    </td>
-                    <td style={{ padding: '16px 8px' }}>{player.country}</td>
-                    <td style={{ padding: '16px 8px' }}>{player.height}</td>
+          <div className="page-header">
+            <div>
+              <h1 style={{ fontSize: '1.75rem', color: 'var(--dark-neutral)', marginBottom: '8px' }}>Global Rankings</h1>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Live ATP Ranking Data - Update: Oct 2026</p>
+            </div>
+            <div style={{ display: 'flex', gap: '12px' }}>
+              <button className="btn btn-outline">EXPORT DATA</button>
+              <button className="btn btn-primary">SYNC LIVE</button>
+            </div>
+          </div>
+
+          {/* KPI Grid */}
+          <div className="kpi-grid">
+            <div className="kpi-card">
+              <div style={{ fontSize: '32px', color: 'var(--primary)' }}>🏆</div>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>POINTS LEADER</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>Novak Djokovic</div>
+                <div style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem' }}>11,045 PTS</div>
+              </div>
+            </div>
+            
+            <div className="kpi-card">
+              <div style={{ fontSize: '32px', color: 'var(--secondary)' }}>📈</div>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>BIGGEST MOVER</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>Ben Shelton</div>
+                <div style={{ color: 'var(--secondary)', fontWeight: 600, fontSize: '0.9rem' }}>+12 POSITIONS</div>
+              </div>
+            </div>
+
+            <div className="kpi-card dark">
+              <div style={{ fontSize: '32px' }}>🗄️</div>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, letterSpacing: '0.5px' }}>ACTIVE DATABASE</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>2,481 Players</div>
+                <div style={{ color: 'var(--secondary)', fontSize: '0.9rem', fontWeight: 500 }}>84 Tournaments Syncing</div>
+              </div>
+            </div>
+          </div>
+
+          {/* Main Grid: Filters & Table */}
+          <div className="main-grid">
+            {/* Filters Sidebar */}
+            <div className="card" style={{ height: 'fit-content' }}>
+              <h3 style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '24px', letterSpacing: '0.5px' }}>FILTERS</h3>
+              
+              <div style={{ marginBottom: '32px' }}>
+                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--dark-neutral)', display: 'block', marginBottom: '12px' }}>COUNTRY / REGION</label>
+                <select style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid var(--border-light)', color: 'var(--text-primary)', fontFamily: 'inherit' }}>
+                  <option>All Regions</option>
+                </select>
+              </div>
+
+              <div style={{ marginBottom: '32px' }}>
+                <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--dark-neutral)', display: 'block', marginBottom: '12px' }}>RANKING BRACKET</label>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                  <button className="btn btn-primary">TOP 10</button>
+                  <button className="btn btn-outline">TOP 50</button>
+                  <button className="btn btn-outline">TOP 100</button>
+                  <button className="btn btn-outline">UNRANKED</button>
+                </div>
+              </div>
+            </div>
+
+            {/* Table */}
+            <div className="card" style={{ padding: '0', overflow: 'hidden' }}>
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Rank</th>
+                    <th>Player / Nationality</th>
+                    <th>Points</th>
+                    <th>Age</th>
+                    <th>Height</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
-        </div>
-      </main>
+                </thead>
+                <tbody>
+                  {loading ? (
+                    <tr><td colSpan="5" style={{ textAlign: 'center', padding: '24px' }}>Loading Data...</td></tr>
+                  ) : (
+                    players.map((player, index) => (
+                      <tr key={player.id}>
+                        <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{(index + 1).toString().padStart(2, '0')}</td>
+                        <td>
+                          <div style={{ fontWeight: 600, color: 'var(--dark-neutral)' }}>{player.first_name} {player.last_name}</div>
+                          <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{player.country}</div>
+                        </td>
+                        <td style={{ fontWeight: 600, color: 'var(--dark-neutral)' }}>11,845</td> {/* Mock data for now */}
+                        <td style={{ fontWeight: 500, color: 'var(--dark-neutral)' }}>26</td> {/* Mock data for now */}
+                        <td style={{ fontWeight: 500, color: 'var(--dark-neutral)' }}>{player.height} cm</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </main>
+      </div>
     </div>
   );
 }
