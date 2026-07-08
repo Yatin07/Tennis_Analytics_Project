@@ -203,3 +203,35 @@ npm install
 npm run dev
 ```
 *   **What it does**: This starts the local development web server for your frontend. It is the JavaScript equivalent of running `uvicorn main:app --reload`. It will give you a new URL (usually `http://localhost:5173`) where you can view your live, blank website!
+
+---
+
+## 🔌 Phase 3.5: Connecting the Frontend to the Database
+Now that we have a blank React website and a working FastAPI backend, we need them to talk to each other. Here is how we do it, broken down for absolute beginners.
+
+### 1. The CORS Security Block (Backend)
+By default, web browsers have a strict security rule called **CORS (Cross-Origin Resource Sharing)**. 
+*   **The Problem:** Because our React website runs on a different port (`5173`) than our API (`8000`), the browser assumes React is a malicious hacker trying to steal data from the API. It blocks the connection instantly.
+*   **The Solution:** We must edit `Backend/main.py` and import `CORSMiddleware`. We explicitly tell FastAPI: *"It is completely safe to accept network requests from anyone (or specifically port 5173)."*
+
+### 2. React "State" (`useState`)
+In normal Python or JavaScript, if you want to store data, you just create a variable: `x = 10`. 
+In React, you cannot do this! If you change a normal variable, the screen will **never update** to show the new data.
+*   **The Solution:** We use a special React tool called **State** (`useState`).
+*   **How it works:** When you put data into a "State" variable, React actively watches it. The millisecond that data changes, React automatically refreshes the HTML on the screen to show the new data. We use this to hold our `players` list!
+
+### 3. React "Effects" (`useEffect`)
+We want our website to reach out to the database and grab the player rankings. But *when* should it do this? If we just write the code normally, React might accidentally request the data 100 times per second and crash the server!
+*   **The Solution:** We use a tool called **Effect** (`useEffect`).
+*   **How it works:** `useEffect` is a bodyguard. By passing an empty array `[]` at the end of it, it tells React: *"Run the network request inside of me EXACTLY ONCE, the very first second the user opens the page, and never run it again."*
+
+### 4. Fetching Data over the Network
+Inside our `useEffect` bodyguard, we use JavaScript's built-in `fetch()` command.
+*   **What it does:** It is the code that actually makes the network request to `http://localhost:8000/rankings`.
+*   **The Full Flow:** 
+    1. React's `fetch()` asks the URL for data.
+    2. FastAPI receives the request and runs the SQL query on PostgreSQL for the top 10 players.
+    3. PostgreSQL sends the raw data back to FastAPI.
+    4. FastAPI converts it to JSON text and shoots it back to React over the network.
+    5. React receives the JSON and immediately saves it into the `useState` variable.
+    6. Because the State changed, React instantly redraws the screen, automatically building a beautiful HTML table row (`<tr>`) for every single player!

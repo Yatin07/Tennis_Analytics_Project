@@ -1,8 +1,18 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
 
 # 1. Initialize the FastAPI app
 app = FastAPI(title="Tennis ATP API")
+
+# Allow React to fetch data from this API
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], # In production, this should be your frontend URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # 2. Database Connection setup (Same as your import script!)
 DB_USER = "postgres"
