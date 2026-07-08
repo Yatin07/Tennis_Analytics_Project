@@ -3,21 +3,28 @@ import './App.css';
 
 function App() {
   const [players, setPlayers] = useState([]);
+  const [kpis, setKpis] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchRankings = async () => {
+    const fetchData = async () => {
       try {
-        const response = await fetch('http://localhost:8000/rankings?limit=10');
-        const json = await response.json();
-        setPlayers(json.data);
+        // Fetch Rankings
+        const rankingsRes = await fetch('http://localhost:8000/rankings?limit=10');
+        const rankingsJson = await rankingsRes.json();
+        setPlayers(rankingsJson.data);
+        
+        // Fetch KPIs
+        const kpisRes = await fetch('http://localhost:8000/kpis');
+        const kpisJson = await kpisRes.json();
+        setKpis(kpisJson.data);
       } catch (error) {
-        console.error("Failed to fetch:", error);
+        console.error("Failed to fetch data:", error);
       } finally {
         setLoading(false);
       }
     };
-    fetchRankings();
+    fetchData();
   }, []);
 
   return (
@@ -56,7 +63,7 @@ function App() {
           <div className="page-header">
             <div>
               <h1 style={{ fontSize: '1.75rem', color: 'var(--dark-neutral)', marginBottom: '8px' }}>Global Rankings</h1>
-              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Live ATP Ranking Data - Update: Oct 2026</p>
+              <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Live ATP Ranking Data</p>
             </div>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button className="btn btn-outline">EXPORT DATA</button>
@@ -70,8 +77,12 @@ function App() {
               <div style={{ fontSize: '32px', color: 'var(--primary)' }}>🏆</div>
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>POINTS LEADER</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>Novak Djokovic</div>
-                <div style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem' }}>11,045 PTS</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>
+                  {kpis ? kpis.points_leader_name : 'Loading...'}
+                </div>
+                <div style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  {kpis ? `${kpis.points_leader_pts.toLocaleString()} PTS` : '...'}
+                </div>
               </div>
             </div>
             
@@ -79,8 +90,12 @@ function App() {
               <div style={{ fontSize: '32px', color: 'var(--secondary)' }}>📈</div>
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>BIGGEST MOVER</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>Ben Shelton</div>
-                <div style={{ color: 'var(--secondary)', fontWeight: 600, fontSize: '0.9rem' }}>+12 POSITIONS</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>
+                  {kpis ? kpis.biggest_mover_name : 'Loading...'}
+                </div>
+                <div style={{ color: 'var(--secondary)', fontWeight: 600, fontSize: '0.9rem' }}>
+                  {kpis ? kpis.biggest_mover_pos : '...'}
+                </div>
               </div>
             </div>
 
@@ -88,8 +103,12 @@ function App() {
               <div style={{ fontSize: '32px' }}>🗄️</div>
               <div>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, letterSpacing: '0.5px' }}>ACTIVE DATABASE</div>
-                <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>2,481 Players</div>
-                <div style={{ color: 'var(--secondary)', fontSize: '0.9rem', fontWeight: 500 }}>84 Tournaments Syncing</div>
+                <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>
+                  {kpis ? `${kpis.active_players.toLocaleString()} Players` : 'Loading...'}
+                </div>
+                <div style={{ color: 'var(--secondary)', fontSize: '0.9rem', fontWeight: 500 }}>
+                  {kpis ? `${kpis.tournaments_syncing} Tournaments` : '...'}
+                </div>
               </div>
             </div>
           </div>
@@ -132,17 +151,17 @@ function App() {
                 </thead>
                 <tbody>
                   {loading ? (
-                    <tr><td colSpan="5" style={{ textAlign: 'center', padding: '24px' }}>Loading Data...</td></tr>
+                    <tr><td colSpan="5" style={{ textAlign: 'center', padding: '24px' }}>Loading Live Data...</td></tr>
                   ) : (
-                    players.map((player, index) => (
-                      <tr key={player.id}>
-                        <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{(index + 1).toString().padStart(2, '0')}</td>
+                    players.map((player) => (
+                      <tr key={player.rank}>
+                        <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{String(player.rank).padStart(2, '0')}</td>
                         <td>
                           <div style={{ fontWeight: 600, color: 'var(--dark-neutral)' }}>{player.first_name} {player.last_name}</div>
                           <div style={{ fontSize: '0.75rem', color: 'var(--text-secondary)', fontWeight: 500 }}>{player.country}</div>
                         </td>
-                        <td style={{ fontWeight: 600, color: 'var(--dark-neutral)' }}>11,845</td> {/* Mock data for now */}
-                        <td style={{ fontWeight: 500, color: 'var(--dark-neutral)' }}>26</td> {/* Mock data for now */}
+                        <td style={{ fontWeight: 600, color: 'var(--dark-neutral)' }}>{player.points.toLocaleString()}</td>
+                        <td style={{ fontWeight: 500, color: 'var(--dark-neutral)' }}>{player.age}</td>
                         <td style={{ fontWeight: 500, color: 'var(--dark-neutral)' }}>{player.height} cm</td>
                       </tr>
                     ))

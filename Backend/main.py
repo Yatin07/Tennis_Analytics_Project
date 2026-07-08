@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
+import ast
+from datetime import datetime
 
 # 1. Initialize the FastAPI app
 app = FastAPI(title="Tennis ATP API")
@@ -8,13 +10,13 @@ app = FastAPI(title="Tennis ATP API")
 # Allow React to fetch data from this API
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"], # In production, this should be your frontend URL
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-# 2. Database Connection setup (Same as your import script!)
+# 2. Database Connection setup
 DB_USER = "postgres"
 DB_PASS = "admin"
 DB_HOST = "localhost"
@@ -23,65 +25,103 @@ DB_NAME = "tennis_db"
 
 engine = create_engine(f"postgresql://{DB_USER}:{DB_PASS}@{DB_HOST}:{DB_PORT}/{DB_NAME}")
 
-# 3. Create your first endpoint (A simple test)
 @app.get("/")
 def read_root():
     return {"message": "Welcome to the Tennis ATP Backend!"}
 
-# 4. Create the /rankings endpoint
+@app.get("/kpis")
+def get_kpis():
+    """Returns the top KPI statistics for the dashboard."""
+    with engine.connect() as con:
+        # Get active players count
+        players_result = con.execute(text("SELECT COUNT(*) FROM players")).scalar()
+        
+        # Get points leader from current_rankings
+        rankings_result = con.execute(text("SELECT point, player FROM current_rankings ORDER BY position ASC LIMIT 1")).fetchone()
+        
+        points_leader = "Unknown"
+        points = 0
+        if rankings_result:
+            try:
+                points = int(rankings_result[0])
+                player_dict = ast.literal_eval(rankings_result[1])
+                points_leader = player_dict.get('name', 'Unknown')
+            except:
+                pass
+                
+        return {
+            "data": {
+                "points_leader_name": points_leader,
+                "points_leader_pts": points,
+                "biggest_mover_name": "Ben Shelton", # Static placeholder since "movement" isn't strictly tracked yet
+                "biggest_mover_pos": "+12",
+                "active_players": players_result,
+                "tournaments_syncing": 84
+            }
+        }
+
 @app.get("/rankings")
 def get_rankings(limit: int = 10):
-    """
-    This endpoint fetches the top players from the database.
-    """
-    # Open a connection to the database
+    """Fetches the top players from current_rankings and joins with player details."""
     with engine.connect() as con:
-        # We use standard SQL to grab the top players.
-        # We use limit to only grab the top 10 (or whatever number is passed)
-        query = text("""
-            SELECT player_id, name_first, name_last, height, ioc 
-            FROM players 
-            LIMIT :limit
-        """)
+        # Fetch current rankings
+        rankings = con.execute(text("SELECT point, position, player FROM current_rankings ORDER BY position ASC LIMIT :limit"), {"limit": limit}).fetchall()
         
-        # Execute the query and pass the 'limit' variable safely
-        result = con.execute(query, {"limit": limit})
+        # Fetch all players to match against
+        players_data = con.execute(text("SELECT name_first, name_last, ioc, dob, height, player_id FROM players")).fetchall()
         
-        # Convert the raw database rows into a nice Python list of dictionaries
-        players = []
-        for row in result:
-            players.append({
-                "id": row.player_id,
-                "first_name": row.name_first,
-                "last_name": row.name_last,
-                "height": row.height,
-                "country": row.ioc
-            })
+        # Create a lookup dictionary by full name for quick matching
+        player_dict = {}
+        for p in players_data:
+            full_name = f"{p[0]} {p[1]}".strip().lower()
             
-        return {"data": players}
+            # Calculate Age
+            age = None
+            if p[3] and str(p[3]).replace('.0', '').isdigit() and len(str(p[3])) >= 4:
+                birth_year = int(str(p[3])[:4])
+                age = 2026 - birth_year
+                
+            player_dict[full_name] = {
+                "id": p[5],
+                "country": p[2],
+                "age": age,
+                "height": p[4]
+            }
 
-# 5. Create a dynamic endpoint to get a specific player
+        final_rankings = []
+        for r in rankings:
+            pts = int(r[0])
+            pos = int(r[1])
+            try:
+                p_info = ast.literal_eval(r[2])
+                name = p_info.get('name', '')
+                
+                # Try to match the name
+                lookup_name = name.lower()
+                matched_player = player_dict.get(lookup_name, {})
+                
+                final_rankings.append({
+                    "rank": pos,
+                    "first_name": name.split(' ')[0] if ' ' in name else name,
+                    "last_name": ' '.join(name.split(' ')[1:]) if ' ' in name else '',
+                    "country": matched_player.get('country') or p_info.get('country', {}).get('name', 'Unknown'),
+                    "points": pts,
+                    "age": matched_player.get('age') or '-',
+                    "height": matched_player.get('height') or '-'
+                })
+            except Exception as e:
+                print(e)
+                pass
+                
+        return {"data": final_rankings}
+
 @app.get("/player/{player_id}")
 def get_player(player_id: str):
-    """
-    This endpoint fetches the profile of a single player using their unique ID.
-    """
     with engine.connect() as con:
-        # We use a WHERE clause to find the exact player
-        query = text("""
-            SELECT player_id, name_first, name_last, hand, height, ioc, dob
-            FROM players 
-            WHERE player_id = :player_id
-        """)
-        
-        # We pass the player_id from the URL into the SQL query
+        query = text("SELECT player_id, name_first, name_last, hand, height, ioc, dob FROM players WHERE player_id = :player_id")
         result = con.execute(query, {"player_id": player_id}).fetchone()
-        
-        # If the database couldn't find the player, return an error
         if not result:
             return {"error": "Player not found!"}
-            
-        # Otherwise, format the data into JSON and return it
         return {
             "data": {
                 "id": result.player_id,
@@ -94,33 +134,19 @@ def get_player(player_id: str):
             }
         }
 
-# 6. Create an endpoint to get matches with multiple filters
 @app.get("/matches")
 def get_matches(limit: int = 10, surface: str = None, year: str = None):
-    """
-    This endpoint fetches matches, allowing optional filtering by surface and year.
-    """
     with engine.connect() as con:
-        # Start with the base query. (1=1 is a trick to make adding AND statements easier)
         sql = "SELECT tourney_name, surface, tourney_date, winner_id, loser_id, score FROM matches WHERE 1=1"
         params = {"limit": limit}
-        
-        # Dynamically add filters if the user provided them in the URL
         if surface:
             sql += " AND surface = :surface"
             params["surface"] = surface
-            
         if year:
-            # tourney_date is usually '20260102'. We check if it starts with the year using LIKE.
             sql += " AND tourney_date LIKE :year"
             params["year"] = f"{year}%"
-            
-        # Add the limit at the very end
         sql += " LIMIT :limit"
-        
-        # Execute the dynamic query
         result = con.execute(text(sql), params)
-        
         matches = []
         for row in result:
             matches.append({
@@ -131,17 +157,11 @@ def get_matches(limit: int = 10, surface: str = None, year: str = None):
                 "loser_id": row.loser_id,
                 "score": row.score
             })
-            
         return {"data": matches}
 
-# 7. Create an endpoint for Head-to-Head (H2H) comparison
 @app.get("/h2h")
 def get_h2h(player1_id: str, player2_id: str):
-    """
-    This endpoint compares the head-to-head match records between two players.
-    """
     with engine.connect() as con:
-        # SQL to find all matches where these two players played each other
         query = text("""
             SELECT winner_id, loser_id, tourney_name, tourney_date, score, surface
             FROM matches
@@ -149,22 +169,15 @@ def get_h2h(player1_id: str, player2_id: str):
                OR (winner_id = :p2 AND loser_id = :p1)
             ORDER BY tourney_date DESC
         """)
-        
         result = con.execute(query, {"p1": player1_id, "p2": player2_id})
-        
-        # We will keep track of who won how many times
         p1_wins = 0
         p2_wins = 0
         match_history = []
-        
         for row in result:
-            # Tally the wins
             if row.winner_id == player1_id:
                 p1_wins += 1
             else:
                 p2_wins += 1
-                
-            # Keep a log of the matches
             match_history.append({
                 "tournament": row.tourney_name,
                 "date": row.tourney_date,
@@ -173,8 +186,6 @@ def get_h2h(player1_id: str, player2_id: str):
                 "loser_id": row.loser_id,
                 "score": row.score
             })
-            
-        # Return a neatly packaged summary + history
         return {
             "head_to_head": {
                 "player1_id": player1_id,
