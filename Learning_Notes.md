@@ -262,3 +262,34 @@ Network requests take time (a few milliseconds to a few seconds). If React tries
 *   **How it works:** In the JSX HTML, we write:
     `{loading ? <p>Loading Data...</p> : <table>...</table>}`
     This tells React to display a friendly loading message *until* the `fetch()` command finishes. Once finished, `loading` becomes false, and React safely renders the real data into the table.
+
+---
+
+## 🖱️ Phase 5: Interactive UI & State-Driven Design
+A dashboard is useless if you can't click anything! The next step is making our "Ranking Bracket" filters (TOP 10, TOP 50, TOP 100) actually work. In older frameworks (like jQuery), this required writing messy code to detect a click, manually delete the old HTML table, fetch new data, and manually rebuild the HTML table. 
+In React, we do it in two incredibly simple steps using **State-Driven Design**.
+
+### 1. Linking UI to State
+We create a new state variable: `const [rankingLimit, setRankingLimit] = useState(10);`
+Then, we attach the `setRankingLimit` function directly to the `onClick` event of our buttons.
+```jsx
+<button onClick={() => setRankingLimit(50)}>TOP 50</button>
+```
+When the user clicks "TOP 50", the `rankingLimit` variable instantly changes from `10` to `50`.
+
+### 2. The Magic of `useEffect` Dependencies
+Earlier, we used `useEffect(..., [])` with an empty array. The empty array means "run exactly once when the page loads". 
+However, if we put a variable *inside* that array, it tells React to actively spy on that variable:
+```javascript
+useEffect(() => {
+    fetch(`http://localhost:8000/rankings?limit=${rankingLimit}`);
+}, [rankingLimit]); // <--- React is watching this!
+```
+**The Full Flow:**
+1. User clicks the "TOP 50" button.
+2. `rankingLimit` changes to 50.
+3. React notices the change, automatically deletes the old table, and immediately triggers the `useEffect` block again.
+4. The `fetch()` command hits the API asking for 50 players.
+5. The data comes back, React updates the `players` state, and the new 50-row table is instantly drawn on the screen. 
+
+We didn't have to write any code to delete or rebuild the HTML. We just changed one number, and React handled the entire UI overhaul!

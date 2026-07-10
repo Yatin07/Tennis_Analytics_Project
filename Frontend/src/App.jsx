@@ -4,28 +4,46 @@ import './App.css';
 function App() {
   const [players, setPlayers] = useState([]);
   const [kpis, setKpis] = useState(null);
-  const [loading, setLoading] = useState(true);
+  
+  // We separate loading states so the whole page doesn't blink when filtering
+  const [loadingRankings, setLoadingRankings] = useState(true);
+  const [loadingKpis, setLoadingKpis] = useState(true);
+  
+  // New State: This controls how many players to fetch (Top 10, Top 50, etc.)
+  const [rankingLimit, setRankingLimit] = useState(10);
 
+  // Effect 1: Fetch KPIs exactly ONCE when the app loads (empty dependency array [])
   useEffect(() => {
-    const fetchData = async () => {
+    const fetchKpis = async () => {
       try {
-        // Fetch Rankings
-        const rankingsRes = await fetch('http://localhost:8000/rankings?limit=10');
-        const rankingsJson = await rankingsRes.json();
-        setPlayers(rankingsJson.data);
-        
-        // Fetch KPIs
         const kpisRes = await fetch('http://localhost:8000/kpis');
         const kpisJson = await kpisRes.json();
         setKpis(kpisJson.data);
       } catch (error) {
-        console.error("Failed to fetch data:", error);
+        console.error("Failed to fetch KPIs:", error);
       } finally {
-        setLoading(false);
+        setLoadingKpis(false);
       }
     };
-    fetchData();
+    fetchKpis();
   }, []);
+
+  // Effect 2: Fetch Rankings whenever the `rankingLimit` variable changes!
+  useEffect(() => {
+    const fetchRankings = async () => {
+      setLoadingRankings(true); // Show loading spinner while fetching
+      try {
+        const rankingsRes = await fetch(`http://localhost:8000/rankings?limit=${rankingLimit}`);
+        const rankingsJson = await rankingsRes.json();
+        setPlayers(rankingsJson.data);
+      } catch (error) {
+        console.error("Failed to fetch rankings:", error);
+      } finally {
+        setLoadingRankings(false);
+      }
+    };
+    fetchRankings();
+  }, [rankingLimit]); // <--- This is the magic! React watches this variable.
 
   return (
     <div className="app-layout">
@@ -78,10 +96,10 @@ function App() {
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>POINTS LEADER</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>
-                  {kpis ? kpis.points_leader_name : 'Loading...'}
+                  {loadingKpis ? 'Loading...' : kpis?.points_leader_name}
                 </div>
                 <div style={{ color: 'var(--primary)', fontWeight: 600, fontSize: '0.9rem' }}>
-                  {kpis ? `${kpis.points_leader_pts.toLocaleString()} PTS` : '...'}
+                  {loadingKpis ? '...' : `${kpis?.points_leader_pts.toLocaleString()} PTS`}
                 </div>
               </div>
             </div>
@@ -91,10 +109,10 @@ function App() {
               <div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px' }}>BIGGEST MOVER</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 600, color: 'var(--dark-neutral)' }}>
-                  {kpis ? kpis.biggest_mover_name : 'Loading...'}
+                  {loadingKpis ? 'Loading...' : kpis?.biggest_mover_name}
                 </div>
                 <div style={{ color: 'var(--secondary)', fontWeight: 600, fontSize: '0.9rem' }}>
-                  {kpis ? kpis.biggest_mover_pos : '...'}
+                  {loadingKpis ? '...' : kpis?.biggest_mover_pos}
                 </div>
               </div>
             </div>
@@ -104,10 +122,10 @@ function App() {
               <div>
                 <div style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, letterSpacing: '0.5px' }}>ACTIVE DATABASE</div>
                 <div style={{ fontSize: '1.25rem', fontWeight: 600 }}>
-                  {kpis ? `${kpis.active_players.toLocaleString()} Players` : 'Loading...'}
+                  {loadingKpis ? 'Loading...' : `${kpis?.active_players.toLocaleString()} Players`}
                 </div>
                 <div style={{ color: 'var(--secondary)', fontSize: '0.9rem', fontWeight: 500 }}>
-                  {kpis ? `${kpis.tournaments_syncing} Tournaments` : '...'}
+                  {loadingKpis ? '...' : `${kpis?.tournaments_syncing} Tournaments`}
                 </div>
               </div>
             </div>
@@ -129,9 +147,24 @@ function App() {
               <div style={{ marginBottom: '32px' }}>
                 <label style={{ fontSize: '0.75rem', fontWeight: 600, color: 'var(--dark-neutral)', display: 'block', marginBottom: '12px' }}>RANKING BRACKET</label>
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
-                  <button className="btn btn-primary">TOP 10</button>
-                  <button className="btn btn-outline">TOP 50</button>
-                  <button className="btn btn-outline">TOP 100</button>
+                  <button 
+                    className={rankingLimit === 10 ? "btn btn-primary" : "btn btn-outline"} 
+                    onClick={() => setRankingLimit(10)}
+                  >
+                    TOP 10
+                  </button>
+                  <button 
+                    className={rankingLimit === 50 ? "btn btn-primary" : "btn btn-outline"} 
+                    onClick={() => setRankingLimit(50)}
+                  >
+                    TOP 50
+                  </button>
+                  <button 
+                    className={rankingLimit === 100 ? "btn btn-primary" : "btn btn-outline"} 
+                    onClick={() => setRankingLimit(100)}
+                  >
+                    TOP 100
+                  </button>
                   <button className="btn btn-outline">UNRANKED</button>
                 </div>
               </div>
@@ -150,7 +183,7 @@ function App() {
                   </tr>
                 </thead>
                 <tbody>
-                  {loading ? (
+                  {loadingRankings ? (
                     <tr><td colSpan="5" style={{ textAlign: 'center', padding: '24px' }}>Loading Live Data...</td></tr>
                   ) : (
                     players.map((player) => (

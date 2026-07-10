@@ -64,8 +64,8 @@ def get_kpis():
 def get_rankings(limit: int = 10):
     """Fetches the top players from current_rankings and joins with player details."""
     with engine.connect() as con:
-        # Fetch current rankings
-        rankings = con.execute(text("SELECT point, position, player FROM current_rankings ORDER BY position ASC LIMIT :limit"), {"limit": limit}).fetchall()
+        # Fetch current rankings, sorting by points numerically (highest points first)
+        rankings = con.execute(text("SELECT point, position, player FROM current_rankings ORDER BY CAST(point AS INTEGER) DESC LIMIT :limit"), {"limit": limit}).fetchall()
         
         # Fetch all players to match against
         players_data = con.execute(text("SELECT name_first, name_last, ioc, dob, height, player_id FROM players")).fetchall()
