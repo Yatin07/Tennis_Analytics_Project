@@ -309,3 +309,38 @@ Instead of deleting our entire database table and rebuilding it from scratch, we
 *   **New Query:** `ORDER BY CAST(point AS INTEGER) DESC` (Mathematical Number Sort)
 
 By explicitly using `CAST(point AS INTEGER)`, PostgreSQL correctly evaluates `13450 > 9460` and forces the players with the highest points to the very top!
+
+---
+
+## 🚦 Phase 7: Multi-Page Navigation (React Router) & Visuals
+As the dashboard grows, we can't fit everything onto a single screen. We needed a dedicated "Player Profile" page.
+
+### 1. React Router (`react-router-dom`)
+In traditional web development, clicking a link forces the browser to request a completely new HTML file from the server, causing a white flash and a full page reload.
+React uses a "Single Page Application" (SPA) approach. We installed a tool called React Router.
+*   **How it works:** We wrapped our main App in a `<BrowserRouter>`. Inside, we defined `<Routes>`. When you click on a player in the table, React *doesn't* ask the server for a new page. Instead, React Router instantly swaps out the "Global Rankings" component for the "Player Profile" component directly in your browser memory. This makes the transition feel lightning fast, exactly like a native mobile app!
+
+### 2. URL Parameters (`useParams`)
+When you click on Jannik Sinner, the URL changes to `http://localhost:5173/player/jannik-sinner`. 
+Inside the `PlayerProfile.jsx` file, we use a special hook called `useParams()` to extract that `jannik-sinner` text from the URL. We then use that text to instantly fire a new `fetch()` request to our backend API to grab Sinner's specific match history and titles!
+
+### 3. Data Visualization (`recharts`)
+To build the "Ranking Trajectory" chart, we installed `recharts`.
+Instead of writing complex SVG math manually, `recharts` allows us to pass a simple JSON array to an `<AreaChart>` component. We define the X and Y axes, and it automatically draws the beautiful green curve gradient tracking the player's ranking over the last 12 months.
+
+---
+
+## 🚀 Appendix: How to Run the Project Manually
+If the AI server restarts or you close your terminal, the UI will appear blank because it cannot reach the database. You must manually start BOTH the Frontend and the Backend in two separate terminal windows.
+
+**Terminal 1: Start the Backend (API)**
+This connects to PostgreSQL and serves the data.
+1. `cd e:\Project\Backend`
+2. Run: `python -m uvicorn main:app --reload`
+*(It should say "Uvicorn running on http://127.0.0.1:8000")*
+
+**Terminal 2: Start the Frontend (UI)**
+This serves the React website.
+1. `cd e:\Project\frontend`
+2. Run: `npm run dev`
+*(It will give you the local URL, usually http://localhost:5173/)*
