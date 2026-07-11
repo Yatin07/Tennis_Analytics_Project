@@ -157,7 +157,7 @@ function GlobalRankings() {
                   <tr 
                     key={player.rank} 
                     style={{ cursor: 'pointer' }} 
-                    onClick={() => navigate(`/player/${player.first_name.toLowerCase()}-${player.last_name.toLowerCase()}`)}
+                    onClick={() => navigate(`/player/${player.id}`)}
                     className="table-row-hover"
                   >
                     <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{String(player.rank).padStart(2, '0')}</td>

@@ -344,3 +344,21 @@ This serves the React website.
 1. `cd e:\Project\frontend`
 2. Run: `npm run dev`
 *(It will give you the local URL, usually http://localhost:5173/)*
+
+---
+
+## 🗄️ Phase 8: Relational Database Schema & Mapping
+As the project scaled, we needed a single source of truth for our database architecture. We created a comprehensive `db.md` file.
+
+### Why map a Database Schema?
+When working with thousands of data points across multiple files, you need to know exactly where data lives and how it connects. We mapped 5 tables directly to their source CSVs:
+1. `players` <- `players_detail_updated.csv`
+2. `matches` <- `matches_master_updated.csv`
+3. `current_rankings` <- `rapidapi_atp_current_rankings.csv`
+4. `rankings_master` <- `rankings_master.csv`
+5. `flags_iso` <- `flags_iso (1).csv`
+
+### Relational Integrity (Keys)
+We didn't just dump data into PostgreSQL; we built a **Relational Schema**:
+*   **Primary Key**: We enforced `players.player_id` to be unique.
+*   **Foreign Keys**: We forced `matches.winner_id` and `matches.loser_id` to be completely dependent on the `players` table. If a script tries to insert a match won by a fake player ID, PostgreSQL will reject it! This guarantees **Data Integrity**.

@@ -101,6 +101,7 @@ def get_rankings(limit: int = 10):
                 matched_player = player_dict.get(lookup_name, {})
                 
                 final_rankings.append({
+                    "id": matched_player.get('id'),
                     "rank": pos,
                     "first_name": name.split(' ')[0] if ' ' in name else name,
                     "last_name": ' '.join(name.split(' ')[1:]) if ' ' in name else '',

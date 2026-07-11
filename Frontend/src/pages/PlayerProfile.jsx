@@ -3,22 +3,14 @@ import { useParams } from 'react-router-dom';
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 
 function PlayerProfile() {
-  const { id } = useParams(); // URL format: e.g. /player/jannik-sinner
+  const { id } = useParams(); 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // In a real scenario we might pass exact player_id, but here we can just use the backend search or mock it.
-    // We'll map the URL slug to our backend search. Wait, the API requires player_id. 
-    // To make this fully dynamic, let's look up player_id based on name, or just hardcode the ID for Jannik Sinner for the demo if it's not known.
-    // Actually, Sinner is '206173'.
-    
-    // For demonstration of the UI, let's hardcode Jannik Sinner's ID if the name matches.
-    let playerId = "206173"; // Jannik Sinner
-    
     const fetchProfile = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/player/${playerId}/full_profile`);
+        const res = await fetch(`http://localhost:8000/player/${id}/full_profile`);
         const json = await res.json();
         setProfile(json.data);
       } catch (err) {
@@ -27,7 +19,9 @@ function PlayerProfile() {
         setLoading(false);
       }
     };
-    fetchProfile();
+    if (id) {
+      fetchProfile();
+    }
   }, [id]);
 
   if (loading) {
