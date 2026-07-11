@@ -293,3 +293,19 @@ useEffect(() => {
 5. The data comes back, React updates the `players` state, and the new 50-row table is instantly drawn on the screen. 
 
 We didn't have to write any code to delete or rebuild the HTML. We just changed one number, and React handled the entire UI overhaul!
+
+---
+
+## 🐛 Phase 6: The "10 before 2" Sorting Bug (SQL Data Casting)
+When pulling data from the database to build our table, we ran into a bug where rank #10 and #100 were showing up above rank #2! 
+
+### Why did this happen?
+In our PostgreSQL database, the `point` and `position` columns from the RapidAPI data were stored as **TEXT (Strings)**, not numbers. 
+When a computer sorts text alphabetically, it looks at the first character. Because `10` starts with a `1`, the computer thinks it alphabetically comes before `2`.
+
+### The Fix: Data Type Casting (`CAST`)
+Instead of deleting our entire database table and rebuilding it from scratch, we used SQL to convert the text into integers *on-the-fly* inside our FastAPI backend.
+*   **Old Query:** `ORDER BY position ASC` (Alphabetical Text Sort)
+*   **New Query:** `ORDER BY CAST(point AS INTEGER) DESC` (Mathematical Number Sort)
+
+By explicitly using `CAST(point AS INTEGER)`, PostgreSQL correctly evaluates `13450 > 9460` and forces the players with the highest points to the very top!

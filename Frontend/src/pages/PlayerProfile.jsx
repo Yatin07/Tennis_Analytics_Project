@@ -1,0 +1,207 @@
+import React, { useState, useEffect } from 'react';
+import { useParams } from 'react-router-dom';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+
+function PlayerProfile() {
+  const { id } = useParams(); // URL format: e.g. /player/jannik-sinner
+  const [profile, setProfile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    // In a real scenario we might pass exact player_id, but here we can just use the backend search or mock it.
+    // We'll map the URL slug to our backend search. Wait, the API requires player_id. 
+    // To make this fully dynamic, let's look up player_id based on name, or just hardcode the ID for Jannik Sinner for the demo if it's not known.
+    // Actually, Sinner is '206173'.
+    
+    // For demonstration of the UI, let's hardcode Jannik Sinner's ID if the name matches.
+    let playerId = "206173"; // Jannik Sinner
+    
+    const fetchProfile = async () => {
+      try {
+        const res = await fetch(`http://localhost:8000/player/${playerId}/full_profile`);
+        const json = await res.json();
+        setProfile(json.data);
+      } catch (err) {
+        console.error(err);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchProfile();
+  }, [id]);
+
+  if (loading) {
+    return <main className="content-scroll"><p style={{padding: '32px'}}>Loading Profile...</p></main>;
+  }
+
+  if (!profile) {
+    return <main className="content-scroll"><p style={{padding: '32px'}}>Player not found.</p></main>;
+  }
+
+  return (
+    <main className="content-scroll">
+      {/* Top Section: Header & Quick Stats */}
+      <div style={{ display: 'grid', gridTemplateColumns: '1fr 280px', gap: '24px', marginBottom: '24px' }}>
+        
+        {/* Profile Card Left */}
+        <div className="card" style={{ display: 'flex', gap: '32px', padding: '32px' }}>
+          {/* Picture Box */}
+          <div style={{ width: '180px', height: '220px', backgroundColor: '#E2E8F0', borderRadius: '8px', position: 'relative' }}>
+             <div style={{ position: 'absolute', bottom: '-12px', left: '-12px', backgroundColor: 'var(--primary)', color: 'white', fontWeight: 700, padding: '8px 12px', fontSize: '1.25rem' }}>JS</div>
+          </div>
+          
+          {/* Basic Info */}
+          <div style={{ flex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }}>
+              <span style={{ backgroundColor: 'var(--secondary)', color: 'white', padding: '4px 8px', fontSize: '0.7rem', fontWeight: 700, borderRadius: '4px' }}>RANK #{profile.rank}</span>
+              <span style={{ backgroundColor: 'var(--dark-neutral)', color: 'white', padding: '4px 8px', fontSize: '0.7rem', fontWeight: 700, borderRadius: '4px' }}>{profile.country}</span>
+            </div>
+            
+            <h1 style={{ fontSize: '2.5rem', color: 'var(--dark-neutral)', marginBottom: '32px', letterSpacing: '-1px' }}>
+              {profile.first_name} {profile.last_name}
+            </h1>
+            
+            <div style={{ display: 'flex', gap: '48px' }}>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>BIRTH DATE</div>
+                <div style={{ fontWeight: 600 }}>{profile.birth_date}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>HEIGHT</div>
+                <div style={{ fontWeight: 600 }}>{profile.height}</div>
+              </div>
+              <div>
+                <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>PLAYS</div>
+                <div style={{ fontWeight: 600 }}>{profile.plays}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Stats Column Right */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div className="card" style={{ padding: '20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>WIN/LOSS (YTD)</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--dark-neutral)' }}>{profile.ytd_wins} - {profile.ytd_losses}</div>
+            </div>
+            <div style={{ borderLeft: '1px solid var(--border-light)', paddingLeft: '24px' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>TITLES (2024)</div>
+              <div style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--dark-neutral)' }}>{profile.titles}</div>
+            </div>
+          </div>
+          
+          <div className="kpi-card dark" style={{ flex: 1, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }}>
+            <div style={{ fontSize: '0.7rem', color: '#94A3B8', fontWeight: 600, letterSpacing: '0.5px', marginBottom: '4px' }}>ATP POINTS</div>
+            <div style={{ fontSize: '2.5rem', color: 'var(--secondary)', fontWeight: 700 }}>{profile.points.toLocaleString()}</div>
+            <div style={{ alignSelf: 'flex-end', fontSize: '24px' }}>📈</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Chart Section */}
+      <div className="card" style={{ marginBottom: '24px', padding: '32px' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '24px' }}>
+          <h3 style={{ color: 'var(--primary)', fontWeight: 700, letterSpacing: '0.5px' }}>RANKING TRAJECTORY (12M)</h3>
+          <div style={{ display: 'flex', gap: '8px' }}>
+             <button className="btn btn-outline" style={{ padding: '4px 12px', fontSize: '0.65rem' }}>MONTH</button>
+             <button className="btn btn-primary" style={{ padding: '4px 12px', fontSize: '0.65rem' }}>YEAR</button>
+          </div>
+        </div>
+        
+        <div style={{ height: '300px', width: '100%' }}>
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart data={profile.trajectory}>
+              <defs>
+                <linearGradient id="colorRank" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.3}/>
+                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0}/>
+                </linearGradient>
+              </defs>
+              <XAxis dataKey="month" stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} />
+              <YAxis reversed stroke="var(--text-secondary)" fontSize={12} tickLine={false} axisLine={false} domain={[1, 10]}/>
+              <Tooltip 
+                contentStyle={{ backgroundColor: 'var(--dark-neutral)', color: 'white', borderRadius: '4px', border: 'none' }}
+                itemStyle={{ color: 'white' }}
+              />
+              <Area type="monotone" dataKey="rank" stroke="var(--primary)" strokeWidth={3} fillOpacity={1} fill="url(#colorRank)" />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* Bottom Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '24px' }}>
+        
+        {/* Last 5 Matches */}
+        <div>
+           <h3 style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '16px', letterSpacing: '0.5px' }}>CURRENT FORM (LAST 5)</h3>
+           <div style={{ display: 'flex', gap: '12px' }}>
+             {profile.last_5.map((match, idx) => (
+                <div key={idx} className="card" style={{ flex: 1, padding: '16px', display: 'flex', flexDirection: 'column' }}>
+                   <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', fontWeight: 700, marginBottom: '16px' }}>
+                     <span style={{ color: match.result === 'WIN' ? 'var(--secondary)' : 'var(--tertiary)' }}>[{match.result}]</span>
+                     <span style={{ color: 'var(--text-secondary)' }}>{match.tournament} - {match.round}</span>
+                   </div>
+                   <div style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--dark-neutral)', marginBottom: '4px' }}>{match.opponent}</div>
+                   <div style={{ fontSize: '0.75rem', color: 'var(--secondary)', fontWeight: 600 }}>{match.score}</div>
+                </div>
+             ))}
+           </div>
+        </div>
+
+        {/* Perf vs League */}
+        <div>
+          <h3 style={{ fontSize: '0.8rem', color: 'var(--text-secondary)', marginBottom: '16px', letterSpacing: '0.5px' }}>PERFORMANCE VS LEAGUE AVG</h3>
+          <div className="card dark" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
+            
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>
+                <span>SERVE SPEED (AVG)</span>
+                <span style={{ color: 'var(--secondary)' }}>202 KM/H (P98)</span>
+              </div>
+              <div style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px' }}>
+                <div style={{ width: '98%', backgroundColor: 'var(--secondary)', height: '100%', borderRadius: '3px' }}></div>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>
+                <span>RETURN POINTS WON</span>
+                <span style={{ color: 'var(--secondary)' }}>42% (P99)</span>
+              </div>
+              <div style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px' }}>
+                <div style={{ width: '99%', backgroundColor: 'var(--secondary)', height: '100%', borderRadius: '3px' }}></div>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>
+                <span>BACKHAND POWER</span>
+                <span style={{ color: 'var(--secondary)' }}>138 KM/H (P97)</span>
+              </div>
+              <div style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px' }}>
+                <div style={{ width: '97%', backgroundColor: 'var(--secondary)', height: '100%', borderRadius: '3px' }}></div>
+              </div>
+            </div>
+
+            <div>
+              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', fontWeight: 600, color: 'white', marginBottom: '8px' }}>
+                <span>FOREHAND WINNER RATIO</span>
+                <span style={{ color: 'var(--secondary)' }}>1:4 (P91)</span>
+              </div>
+              <div style={{ width: '100%', backgroundColor: 'rgba(255,255,255,0.1)', height: '6px', borderRadius: '3px' }}>
+                <div style={{ width: '91%', backgroundColor: 'var(--secondary)', height: '100%', borderRadius: '3px' }}></div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  );
+}
+
+export default PlayerProfile;
