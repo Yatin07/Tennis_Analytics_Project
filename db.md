@@ -75,19 +75,19 @@ This document outlines the structured architecture and exact columns of our Post
 *   **`loser_rank_points`** (VARCHAR): Loser's ATP Points.
 *   **`year`** (VARCHAR): Year of the match.
 
-## 3. `current_rankings` (Live RapidAPI Data - ⚠️ DEPRECATED)
+## 3. `current_rankings` (Live RapidAPI Data)
 **Source CSV**: `e:\Project\tennis\csv\rapidapi_atp_current_rankings.csv`
-**Purpose**: *Deprecated.* Previously used to store up-to-date live ranking points pulled from the API. We now use `rankings_master` (finding the MAX date) for live data to avoid messy JSON string parsing.
+**Purpose**: The authoritative source for **CURRENT/LIVE** dashboard data (Global Rankings, KPI cards, Current Player Profile stats).
 *   **`id`** (VARCHAR): RapidAPI specific ID.
 *   **`date`** (VARCHAR): Date of the ranking update.
 *   **`point`** (VARCHAR): Current ATP points.
 *   **`position`** (VARCHAR): Current world rank. 
-*   **`player`** (VARCHAR): A JSON string containing nested player details (caused severe parsing slowdowns).
+*   **`player`** (VARCHAR): A JSON string containing nested player details.
 *   **`rankingPoints`** (VARCHAR): Duplicate/mapped points column from API.
 
-## 4. `rankings_master` (Historical & Live Rankings)
+## 4. `rankings_master` (Historical Archive)
 **Source CSV**: `e:\Project\tennis\csv\rankings_master_updated.csv`
-**Purpose**: The single source of truth for both historical player rankings over the decades AND the live, current dashboard rankings (accessed via `MAX(ranking_date)`).
+**Purpose**: A historical ledger of player rankings over the decades. **NEVER used as a stand-in for "current" rankings.** Used exclusively for historical/trend views (e.g., Ranking Trajectory charts). Note: recent rows (2026+) may contain reconstructed data.
 *   **`ranking_date`** (VARCHAR): Date the ranking was published.
 *   **`player_id`** (VARCHAR): Links to `players.player_id`.
 *   **`ranking`** (VARCHAR): The rank on that specific date.
@@ -134,10 +134,10 @@ Here is exactly how the tables internally map to each other, the columns used fo
 *   **Cardinality**: **1-to-Many (1:N)**
 *   **Description**: *One* player (1) will have *Many* (N) historical ranking records spanning across different weeks and years. 
 
-#### C. `players` ↔ `current_rankings` (Deprecated)
+#### C. `players` ↔ `current_rankings` (1-to-1)
 *   **Mapping**: `players.name_first` + `players.name_last` ⟷ JSON Name inside `current_rankings.player`
 *   **Cardinality**: **1-to-1 (1:1)**
-*   **Description**: *Deprecated*. Previously, one player mapped to exactly one current ranking entry via a costly text-based JSON name match. We now pull live data directly from `rankings_master` via a clean `player_id` JOIN on the most recent date.
+*   **Description**: *One* player (1) has exactly *One* (1) current live ATP ranking at this exact moment in time. This remains the correct and authoritative source for any "current" data.
 
 #### D. `players` ↔ `flags_iso` (Many-to-1)
 *   **Mapping**: `players.ioc` ⟷ `flags_iso.Alpha-3 code`

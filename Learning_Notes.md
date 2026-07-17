@@ -365,12 +365,14 @@ To physically enforce this schema in PostgreSQL, we applied strict constraints:
 
 ---
 
-## 🔄 Phase 9: Shifting to a Single Source of Truth (rankings_master)
-Initially, our dashboard used the `current_rankings` table (from RapidAPI JSON) to display live data. While this worked for a quick prototype, the JSON string parsing using Python's `ast.literal_eval()` was slow and unscalable.
+## 🔄 Phase 9: The "Single Source of Truth" Lesson (Revert)
+Initially, our dashboard used the `current_rankings` table (from RapidAPI JSON) to display live data. Because JSON parsing with `ast.literal_eval()` in Python was a bit slow, we attempted an architectural shift: pointing the live dashboard directly to the `rankings_master` table using `MAX(ranking_date)`. 
 
-We recently updated our core `rankings_master` table (via the `update_rankings_db.py` script) which has fully structured, historical ranking data for every player.
+**The Mistake:**
+While technically cleaner in SQL, this was a logical error. `rankings_master` is a historical archive. Its most recent rows (Jan 26 - Jun 22, 2026) are *reconstructed* data derived from matches, which we already validated had large, uneven point-value errors (some players off by 50-100%). Treating `MAX(ranking_date)` in this table as "the current live ranking" caused the dashboard's main Global Rankings page and KPI cards to silently show inaccurate, stale, and approximate numbers instead of today's real rankings.
 
-**The Architectural Shift:**
-Instead of maintaining a separate API table, we updated the FastAPI Backend endpoints (`/rankings`, `/kpis`, `/player/full_profile`) to point directly to `rankings_master`.
-*   **How it works**: The SQL query first finds the absolute most recent date in the ledger (`SELECT MAX(ranking_date) FROM rankings_master`), and then does a clean SQL `JOIN` with the `players` table to instantly pull all names, points, and ranks.
-*   **The Benefit**: No more messy JSON string parsing! The database handles all the sorting, matching, and extraction natively via SQL `JOIN`s, significantly speeding up the dashboard load times and ensuring we are always using our primary validated data source.
+**The Correction (The Correct Split):**
+We immediately reverted this change to enforce a strict data separation:
+1. **`current_rankings` (Live Data)**: Remains the authoritative source for anything showing CURRENT/LIVE standings (Global Rankings, KPI cards, Current Profile stats).
+2. **`rankings_master` (Historical Archive)**: Used *only* for historical trend visualizations (like the Player Profile Trajectory chart). It is NEVER treated as "current". 
+When querying `rankings_master` for trajectory data, we also ensure we include the `source` flag so the frontend can eventually visually distinguish official historical data from reconstructed estimates.
