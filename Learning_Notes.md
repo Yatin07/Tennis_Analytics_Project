@@ -323,7 +323,7 @@ React uses a "Single Page Application" (SPA) approach. We installed a tool calle
 ### 2. URL Parameters (`useParams`)
 When you click on Jannik Sinner, the URL changes to `http://localhost:5173/player/jannik-sinner`. 
 Inside the `PlayerProfile.jsx` file, we use a special hook called `useParams()` to extract that `jannik-sinner` text from the URL. We then use that text to instantly fire a new `fetch()` request to our backend API to grab Sinner's specific match history and titles!
-
+`
 ### 3. Data Visualization (`recharts`)
 To build the "Ranking Trajectory" chart, we installed `recharts`.
 Instead of writing complex SVG math manually, `recharts` allows us to pass a simple JSON array to an `<AreaChart>` component. We define the X and Y axes, and it automatically draws the beautiful green curve gradient tracking the player's ranking over the last 12 months.
@@ -358,7 +358,19 @@ When working with thousands of data points across multiple files, you need to kn
 4. `rankings_master` <- `rankings_master.csv`
 5. `flags_iso` <- `flags_iso (1).csv`
 
-### Relational Integrity (Keys)
-We didn't just dump data into PostgreSQL; we built a **Relational Schema**:
-*   **Primary Key**: We enforced `players.player_id` to be unique.
-*   **Foreign Keys**: We forced `matches.winner_id` and `matches.loser_id` to be completely dependent on the `players` table. If a script tries to insert a match won by a fake player ID, PostgreSQL will reject it! This guarantees **Data Integrity**.
+### 3. Enforced Data Integrity Rules
+To physically enforce this schema in PostgreSQL, we applied strict constraints:
+1. **Primary Key**: `players.player_id` ensures no two players have the same ID.
+2. **Foreign Keys**: `matches.winner_id` and `matches.loser_id` **must** exist in `players.player_id`. You cannot insert a match result for a fake player.
+
+---
+
+## 🔄 Phase 9: Shifting to a Single Source of Truth (rankings_master)
+Initially, our dashboard used the `current_rankings` table (from RapidAPI JSON) to display live data. While this worked for a quick prototype, the JSON string parsing using Python's `ast.literal_eval()` was slow and unscalable.
+
+We recently updated our core `rankings_master` table (via the `update_rankings_db.py` script) which has fully structured, historical ranking data for every player.
+
+**The Architectural Shift:**
+Instead of maintaining a separate API table, we updated the FastAPI Backend endpoints (`/rankings`, `/kpis`, `/player/full_profile`) to point directly to `rankings_master`.
+*   **How it works**: The SQL query first finds the absolute most recent date in the ledger (`SELECT MAX(ranking_date) FROM rankings_master`), and then does a clean SQL `JOIN` with the `players` table to instantly pull all names, points, and ranks.
+*   **The Benefit**: No more messy JSON string parsing! The database handles all the sorting, matching, and extraction natively via SQL `JOIN`s, significantly speeding up the dashboard load times and ensuring we are always using our primary validated data source.

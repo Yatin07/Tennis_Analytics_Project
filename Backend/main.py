@@ -36,24 +36,27 @@ def get_kpis():
         # Get active players count
         players_result = con.execute(text("SELECT COUNT(*) FROM players")).scalar()
         
-        # Get points leader from current_rankings
-        rankings_result = con.execute(text("SELECT point, player FROM current_rankings ORDER BY position ASC LIMIT 1")).fetchone()
+        # Get points leader from rankings_master
+        latest_date = con.execute(text("SELECT MAX(ranking_date) FROM rankings_master")).scalar()
+        rankings_result = con.execute(text("""
+            SELECT rm.ranking_points, p.name_first, p.name_last 
+            FROM rankings_master rm
+            JOIN players p ON rm.player_id = p.player_id
+            WHERE rm.ranking_date = :latest_date
+            ORDER BY CAST(rm.ranking_points AS INTEGER) DESC LIMIT 1
+        """), {"latest_date": latest_date}).fetchone()
         
         points_leader = "Unknown"
         points = 0
         if rankings_result:
-            try:
-                points = int(rankings_result[0])
-                player_dict = ast.literal_eval(rankings_result[1])
-                points_leader = player_dict.get('name', 'Unknown')
-            except:
-                pass
+            points = int(rankings_result[0])
+            points_leader = f"{rankings_result[1]} {rankings_result[2]}".strip()
                 
         return {
             "data": {
                 "points_leader_name": points_leader,
                 "points_leader_pts": points,
-                "biggest_mover_name": "Ben Shelton", # Static placeholder since "movement" isn't strictly tracked yet
+                "biggest_mover_name": "Ben Shelton", # Static placeholder
                 "biggest_mover_pos": "+12",
                 "active_players": players_result,
                 "tournaments_syncing": 84
@@ -62,57 +65,47 @@ def get_kpis():
 
 @app.get("/rankings")
 def get_rankings(limit: int = 10):
-    """Fetches the top players from current_rankings and joins with player details."""
+    """Fetches the top players from rankings_master."""
     with engine.connect() as con:
-        # Fetch current rankings, sorting by points numerically (highest points first)
-        rankings = con.execute(text("SELECT point, position, player FROM current_rankings ORDER BY CAST(point AS INTEGER) DESC LIMIT :limit"), {"limit": limit}).fetchall()
+        latest_date = con.execute(text("SELECT MAX(ranking_date) FROM rankings_master")).scalar()
         
-        # Fetch all players to match against
-        players_data = con.execute(text("SELECT name_first, name_last, ioc, dob, height, player_id FROM players")).fetchall()
+        query = text("""
+            SELECT rm.ranking_points, rm.ranking, p.name_first, p.name_last, p.ioc, p.dob, p.height, p.player_id
+            FROM rankings_master rm
+            JOIN players p ON rm.player_id = p.player_id
+            WHERE rm.ranking_date = :latest_date
+            ORDER BY CAST(rm.ranking_points AS INTEGER) DESC
+            LIMIT :limit
+        """)
+        rankings = con.execute(query, {"latest_date": latest_date, "limit": limit}).fetchall()
         
-        # Create a lookup dictionary by full name for quick matching
-        player_dict = {}
-        for p in players_data:
-            full_name = f"{p[0]} {p[1]}".strip().lower()
-            
-            # Calculate Age
-            age = None
-            if p[3] and str(p[3]).replace('.0', '').isdigit() and len(str(p[3])) >= 4:
-                birth_year = int(str(p[3])[:4])
-                age = 2026 - birth_year
-                
-            player_dict[full_name] = {
-                "id": p[5],
-                "country": p[2],
-                "age": age,
-                "height": p[4]
-            }
-
         final_rankings = []
         for r in rankings:
             pts = int(r[0])
             pos = int(r[1])
-            try:
-                p_info = ast.literal_eval(r[2])
-                name = p_info.get('name', '')
+            first_name = r[2]
+            last_name = r[3]
+            country = r[4]
+            dob = r[5]
+            height = r[6]
+            player_id = r[7]
+            
+            # Calculate Age
+            age = '-'
+            if dob and str(dob).replace('.0', '').isdigit() and len(str(dob)) >= 4:
+                birth_year = int(str(dob)[:4])
+                age = 2026 - birth_year
                 
-                # Try to match the name
-                lookup_name = name.lower()
-                matched_player = player_dict.get(lookup_name, {})
-                
-                final_rankings.append({
-                    "id": matched_player.get('id'),
-                    "rank": pos,
-                    "first_name": name.split(' ')[0] if ' ' in name else name,
-                    "last_name": ' '.join(name.split(' ')[1:]) if ' ' in name else '',
-                    "country": matched_player.get('country') or p_info.get('country', {}).get('name', 'Unknown'),
-                    "points": pts,
-                    "age": matched_player.get('age') or '-',
-                    "height": matched_player.get('height') or '-'
-                })
-            except Exception as e:
-                print(e)
-                pass
+            final_rankings.append({
+                "id": player_id,
+                "rank": pos,
+                "first_name": first_name,
+                "last_name": last_name,
+                "country": country,
+                "points": pts,
+                "age": age,
+                "height": height if height else '-'
+            })
                 
         return {"data": final_rankings}
 
@@ -160,22 +153,16 @@ def get_player_full_profile(player_id: str, year: str = "2024"):
             except:
                 pass
                 
-        # 2. Get Rank and Points (from current_rankings)
-        # For simplicity, we'll search by name
-        full_name = f"{first_name} {last_name}".strip().lower()
-        rankings = con.execute(text("SELECT point, position, player FROM current_rankings")).fetchall()
+        # 2. Get Rank and Points (from rankings_master)
+        latest_date = con.execute(text("SELECT MAX(ranking_date) FROM rankings_master")).scalar()
+        r_query = text("SELECT ranking, ranking_points FROM rankings_master WHERE player_id = :pid AND ranking_date = :latest_date")
+        r_row = con.execute(r_query, {"pid": player_id, "latest_date": latest_date}).fetchone()
         
         rank = "-"
         points = "-"
-        for r in rankings:
-            try:
-                p_info = ast.literal_eval(r[2])
-                if p_info.get('name', '').lower() == full_name:
-                    points = r[0]
-                    rank = r[1]
-                    break
-            except:
-                continue
+        if r_row:
+            rank = r_row[0]
+            points = r_row[1]
                 
         # 3. YTD Win/Loss & Titles
         ytd_query = text("""
