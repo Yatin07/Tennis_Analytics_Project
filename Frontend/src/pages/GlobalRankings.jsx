@@ -92,7 +92,7 @@ function GlobalRankings() {
               {loadingKpis ? 'Loading...' : `${kpis?.active_players.toLocaleString()} Players`}
             </div>
             <div style={{ color: 'var(--secondary)', fontSize: '0.9rem', fontWeight: 500 }}>
-              {loadingKpis ? '...' : `${kpis?.tournaments_syncing} Tournaments`}
+              {loadingKpis ? '...' : `${kpis?.tournaments_syncing} Tournaments Tracked`}
             </div>
           </div>
         </div>

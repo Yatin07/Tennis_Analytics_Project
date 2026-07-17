@@ -376,3 +376,23 @@ We immediately reverted this change to enforce a strict data separation:
 1. **`current_rankings` (Live Data)**: Remains the authoritative source for anything showing CURRENT/LIVE standings (Global Rankings, KPI cards, Current Profile stats).
 2. **`rankings_master` (Historical Archive)**: Used *only* for historical trend visualizations (like the Player Profile Trajectory chart). It is NEVER treated as "current". 
 When querying `rankings_master` for trajectory data, we also ensure we include the `source` flag so the frontend can eventually visually distinguish official historical data from reconstructed estimates.
+
+---
+
+## 🐛 Phase 10: Silent Failures in Aggregation and Joins
+During a QA pass of the data flowing into the UI, we discovered two major bugs that were silently skewing data without crashing the application:
+
+1. **The String Decimal Join Failure**: When attempting to find the "Biggest Mover", our backend joined `current_rankings` with the most recent data in `rankings_master`. However, `rankings_master` stores ranks as string floats (e.g., `'1.0'`, `'15.0'`). Our Python logic used `.isdigit()` to filter, which evaluates to `False` for decimals, causing the historical dictionary to silently drop every player. We fixed this by safely casting via `int(float())`.
+2. **The Swallowed `ValueError`**: Sinner's 2026 matches were returning exactly 0 for all granular stats (like Aces, 1st Serve %, etc.). The raw data was correctly populated in the `matches` table, but the stats were stored as string decimals (`'45.0'`). When the backend attempted `int('45.0')`, it threw a `ValueError`. Because this logic was wrapped in a generic `try/except: pass` block, the exception was silently caught and the stat was skipped, resulting in 0s across the board. We fixed this by updating all stat aggregations to explicitly cast `int(float(value))`.
+
+---
+
+## 🛠️ Phase 11: Routing Robustness & UI Polish
+We finalized the Player Profile dashboard by adding critical UX improvements and backend safety nets:
+
+1. **Route-Level Blank Page Fallback**: Navigating to `/player` with no ID, or an invalid ID, previously rendered a blank page. We updated the backend to intercept invalid or `"default"` IDs and dynamically fetch the `#1` player from `current_rankings`. Crucially, to prevent silent failures on names with accents or hyphens (e.g., "Felix Auger-Aliassime"), we reused our robust `unicodedata` normalization logic to safely match the RapidAPI name to our DB `player_id`.
+2. **Skeleton Loading State**: We built a custom CSS `@keyframes pulse` skeleton structure that mimics the layout of the profile card and chart. This displays only during the initial load (`loading && !profile`), ensuring the fallback `onError` logic for broken images remains perfectly intact.
+3. **Graph Scope Toggle**: We wired up the static `MONTH` and `YEAR` UI buttons into a `historyMode` state. 
+   - `12 MONTHS` (Default): Shows exactly 12 data points.
+   - `CAREER`: Appends `?history=YEAR` to the API, bypassing the 12-month limit in the backend, returning the player's full monthly career trajectory.
+   - We also added a localized loading state (`opacity: 0.5`) strictly to the chart container so the rest of the profile doesn't jarringly re-render when switching modes.

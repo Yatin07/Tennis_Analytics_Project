@@ -22,7 +22,7 @@ function Layout() {
           <Link to="/" className={`nav-item ${location.pathname === '/' ? 'active' : ''}`}>
             Global Rankings
           </Link>
-          <Link to="/player/jannik-sinner" className={`nav-item ${location.pathname.startsWith('/player') ? 'active' : ''}`}>
+          <Link to="/player" className={`nav-item ${location.pathname.startsWith('/player') ? 'active' : ''}`}>
             Player Performance
           </Link>
           <a className="nav-item">H2H Analysis</a>
@@ -45,6 +45,7 @@ function Layout() {
         {/* Dynamic Route Content */}
         <Routes>
           <Route path="/" element={<GlobalRankings />} />
+          <Route path="/player" element={<PlayerProfile />} />
           <Route path="/player/:id" element={<PlayerProfile />} />
         </Routes>
       </div>

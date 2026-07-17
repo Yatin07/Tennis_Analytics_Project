@@ -98,6 +98,7 @@ This document outlines the structured architecture and exact columns of our Post
 *   **`RankBand`** (VARCHAR): Grouping string (e.g., '1-10', '11-50').
 *   **`IsLatest`** (VARCHAR): Boolean flag string for most recent entry.
 *   **`MaxRankingDate`** (VARCHAR): The latest available ranking date for that player.
+*   **`source`** (VARCHAR): Indicates if data is official or 'reconstructed_from_matches'.
 
 ## 5. `flags_iso` (Country Mappings)
 **Source CSV**: `e:\Project\tennis\csv\flags_iso (1).csv`
