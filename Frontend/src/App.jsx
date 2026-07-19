@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-dom';
 import GlobalRankings from './pages/GlobalRankings';
 import PlayerProfile from './pages/PlayerProfile';
+import PerformanceAnalysis from './pages/PerformanceAnalysis';
 import './App.css';
 
 // Small wrapper component to get access to useLocation hook
@@ -18,12 +19,14 @@ function Layout() {
         </div>
         
         <nav style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-          <Link to="/" className="nav-item">Dashboard</Link>
           <Link to="/" className={`nav-item ${location.pathname === '/' ? 'active' : ''}`}>
             Global Rankings
           </Link>
           <Link to="/player" className={`nav-item ${location.pathname.startsWith('/player') ? 'active' : ''}`}>
             Player Performance
+          </Link>
+          <Link to="/performance" className={`nav-item ${location.pathname.startsWith('/performance') ? 'active' : ''}`}>
+            Performance Analysis
           </Link>
           <a className="nav-item">H2H Analysis</a>
           <a className="nav-item">Tournament Data</a>
@@ -47,6 +50,7 @@ function Layout() {
           <Route path="/" element={<GlobalRankings />} />
           <Route path="/player" element={<PlayerProfile />} />
           <Route path="/player/:id" element={<PlayerProfile />} />
+          <Route path="/performance" element={<PerformanceAnalysis />} />
         </Routes>
       </div>
     </div>
