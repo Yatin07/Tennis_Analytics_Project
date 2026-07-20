@@ -1,14 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip } from 'recharts';
+import { useParams } from 'react-router-dom';
+import { BarChart, Bar, ResponsiveContainer, XAxis, Tooltip, Cell } from 'recharts';
 
 function PerformanceAnalysis() {
+  const { id } = useParams();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch(`http://localhost:8000/player/default/performance`);
+        const fetchId = id || "default";
+        const res = await fetch(`http://localhost:8000/player/${fetchId}/performance`);
         const json = await res.json();
         setData(json.data);
       } catch (err) {
@@ -18,7 +21,7 @@ function PerformanceAnalysis() {
       }
     };
     fetchData();
-  }, []);
+  }, [id]);
 
   if (loading) {
     return <main className="content-scroll"><p style={{padding: '32px'}}>Loading Performance Data...</p></main>;
@@ -52,8 +55,11 @@ function PerformanceAnalysis() {
         <div className="card" style={{ padding: '24px', borderTop: '4px solid #C25934' }}>
           <div style={{ fontSize: '0.65rem', color: '#C25934', fontWeight: 700, letterSpacing: '1px', marginBottom: '4px' }}>RED CLAY EFFICIENCY</div>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--dark-neutral)', marginBottom: '16px', fontWeight: 800 }}>RG: Open Era</h3>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: '#C25934', marginBottom: '24px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+          <div style={{ fontSize: '3rem', fontWeight: 800, color: '#C25934', marginBottom: '4px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
             {surfaces.Clay.win_pct}<span style={{ fontSize: '1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>%</span>
+          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, marginBottom: '24px', letterSpacing: '0.5px' }}>
+            {surfaces.Clay.matches > 0 ? `(${surfaces.Clay.matches} MATCHES YTD)` : '(NO MATCHES YTD)'}
           </div>
           
           <div style={{ marginBottom: '12px' }}>
@@ -80,8 +86,11 @@ function PerformanceAnalysis() {
         <div className="card" style={{ padding: '24px', borderTop: '4px solid #166534' }}>
           <div style={{ fontSize: '0.65rem', color: '#166534', fontWeight: 700, letterSpacing: '1px', marginBottom: '4px' }}>NATURAL GRASS SPEED</div>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--dark-neutral)', marginBottom: '16px', fontWeight: 800 }}>WMB: Traditional</h3>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: '#166534', marginBottom: '24px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+          <div style={{ fontSize: '3rem', fontWeight: 800, color: '#166534', marginBottom: '4px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
             {surfaces.Grass.win_pct}<span style={{ fontSize: '1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>%</span>
+          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, marginBottom: '24px', letterSpacing: '0.5px' }}>
+            {surfaces.Grass.matches > 0 ? `(${surfaces.Grass.matches} MATCHES YTD)` : '(NO MATCHES YTD)'}
           </div>
           
           <div style={{ marginBottom: '12px' }}>
@@ -108,8 +117,11 @@ function PerformanceAnalysis() {
         <div className="card" style={{ padding: '24px', borderTop: '4px solid var(--secondary)' }}>
           <div style={{ fontSize: '0.65rem', color: 'var(--secondary)', fontWeight: 700, letterSpacing: '1px', marginBottom: '4px' }}>DECOTURF PERFORMANCE</div>
           <h3 style={{ fontSize: '1.2rem', color: 'var(--dark-neutral)', marginBottom: '16px', fontWeight: 800 }}>USO: High Speed</h3>
-          <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--secondary)', marginBottom: '24px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
+          <div style={{ fontSize: '3rem', fontWeight: 800, color: 'var(--secondary)', marginBottom: '4px', display: 'flex', alignItems: 'baseline', gap: '4px' }}>
             {surfaces.Hard.win_pct}<span style={{ fontSize: '1.5rem', color: 'var(--text-secondary)', fontWeight: 600 }}>%</span>
+          </div>
+          <div style={{ fontSize: '0.7rem', color: 'var(--text-secondary)', fontWeight: 600, marginBottom: '24px', letterSpacing: '0.5px' }}>
+            {surfaces.Hard.matches > 0 ? `(${surfaces.Hard.matches} MATCHES YTD)` : '(NO MATCHES YTD)'}
           </div>
           
           <div style={{ marginBottom: '12px' }}>
@@ -178,7 +190,7 @@ function PerformanceAnalysis() {
                  <Bar dataKey="aces" radius={[4, 4, 0, 0]}>
                     {
                       chart.map((entry, index) => (
-                        <cell key={`cell-${index}`} fill={index % 2 === 0 ? "var(--primary)" : "var(--secondary)"} />
+                        <Cell key={`cell-${index}`} fill={index % 2 === 0 ? "var(--primary)" : "var(--secondary)"} />
                       ))
                     }
                  </Bar>
