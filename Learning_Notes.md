@@ -396,3 +396,23 @@ We finalized the Player Profile dashboard by adding critical UX improvements and
    - `12 MONTHS` (Default): Shows exactly 12 data points.
    - `CAREER`: Appends `?history=YEAR` to the API, bypassing the 12-month limit in the backend, returning the player's full monthly career trajectory.
    - We also added a localized loading state (`opacity: 0.5`) strictly to the chart container so the rest of the profile doesn't jarringly re-render when switching modes.
+
+---
+
+## 🛠️ Phase 12: Dashboard 3 (Performance Analysis)
+We implemented the third major view in the application, handling complex metrics while remaining strictly faithful to the schema.
+
+1. **Mockup Translation (Impossible Stats)**: The design called for granular tracking stats like `SLIDE RECOVERY`, `LATERAL EXPLOSION`, and a visual shot distribution radar. Because our PostgreSQL `matches` schema strictly holds box-score aggregates and lacks ball-tracking (x,y) coordinates, we replaced these with real metrics (e.g., 1st Serve %, Break Points Saved, Service Games Won) and replaced the radar map with a clean "Tracking Offline" placeholder to preserve UI aesthetics without fabricating dummy data.
+2. **Contextualizing Sample Sizes**: A player with 1 match on Grass would misleadingly display a 100% or 0% win rate. We fortified the UI by aggregating and explicitly displaying the raw `MATCHES YTD` count below the percentage on all surface-specific cards.
+3. **Chronological Sorting Bug**: The backend initially aggregated the "Last 10 Aces" chart via an unordered YTD query. We fixed this by introducing an explicit `ORDER BY tourney_date ASC` at the SQL level, ensuring that chronological slice logic (e.g., `[-10:]`) natively grabs the most recent matches in true calendar order.
+4. **Dynamic Fallbacks & Real League Averages**: We upgraded the dashboard's `/performance/:id` route to dynamically handle specific players while falling back to the #1 ranked player if no ID is provided. We also replaced previously mocked "League Average" statistics with an authentic computation traversing all matches played in a given year. Because this is an expensive operation, we implemented an in-memory `LEAGUE_AVG_CACHE` that computes the global stats exactly once on the initial request.
+
+---
+
+## 📊 Phase 12: SQL Query Ordering vs UI Chronology
+When building charts (like "Last 10 Matches"), it is critical to separate the query used for Year-to-Date (YTD) aggregates from the query used to fetch ordered chart data.
+
+1. **The Aggregation Conflict**: If you apply `ORDER BY date DESC LIMIT 10` to the main YTD query, you accidentally constrain all surface and matrix stats to only those 10 matches instead of the whole year.
+2. **Dedicated Queries for Charts**: To fix this, we reverted the YTD query to fetch all year data (without sorting/limits) and added a dedicated query strictly for the chart: `ORDER BY tourney_date DESC LIMIT 10`.
+3. **Chronological UI Display**: A database `DESC` sort gives you the newest items first, which is great for fetching "the last 10". However, a line/bar chart usually reads left-to-right (oldest-to-newest). We resolve this by calling `.reverse()` on that 10-item list in Python *after* fetching it from the DB.
+4. **Validating Data Scope**: If recent data appears outdated (e.g. spring tournaments showing up as "latest"), always verify the `MAX(date)` in the database snapshot before assuming a sorting bug. In our case, Sinner's most recent match in the DB was `20260528`, confirming the ordering logic was correct based on available data.

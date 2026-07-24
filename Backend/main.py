@@ -653,8 +653,29 @@ def get_player_performance(player_id: str, year: str = "2026"):
         m_ret_games = round((matrix["opp_svpt"] - matrix["opp_svwon"]) / 4, 1) # proxy for return winners since we lack it
         m_tiebreaks = matrix["matches"] # Proxy for unforced errors
         
+        # Fetch the 10 most recent matches to guarantee correct latest data
+        recent_matches_query = text("""
+            SELECT tourney_name, tourney_date, winner_id, w_ace, l_ace
+            FROM matches
+            WHERE winner_id = :pid OR loser_id = :pid
+            ORDER BY tourney_date DESC
+            LIMIT 10
+        """)
+        recent_matches = con.execute(recent_matches_query, {"pid": player_id}).fetchall()
+        
+        real_recent_aces = []
+        for r in recent_matches:
+            try:
+                aces = int(float(r[3])) if r[2] == player_id else int(float(r[4]))
+            except:
+                aces = 0
+            real_recent_aces.append(aces)
+        
+        # Reverse to display oldest-to-newest left-to-right (chronological)
+        real_recent_aces.reverse()
+        
         # Format bar chart data
-        chart_data = [{"match": i+1, "aces": a} for i, a in enumerate(recent_aces[-10:])]
+        chart_data = [{"match": i+1, "aces": a} for i, a in enumerate(real_recent_aces)]
 
         return {
             "data": {
