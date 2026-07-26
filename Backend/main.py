@@ -58,8 +58,8 @@ def get_kpis():
             except:
                 pass
                 
-        latest_date = con.execute(text("SELECT MAX(ranking_date) FROM rankings_master")).scalar()
-        prev_ranks = con.execute(text("SELECT p.name_first, p.name_last, rm.ranking FROM rankings_master rm JOIN players p ON rm.player_id = p.player_id WHERE rm.ranking_date = :latest_date"), {"latest_date": latest_date}).fetchall()
+        latest_date = con.execute(text("SELECT MAX(ranking_date) FROM rankings_master WHERE source = 'tennismylife_official'")).scalar()
+        prev_ranks = con.execute(text("SELECT p.name_first, p.name_last, rm.ranking FROM rankings_master rm JOIN players p ON rm.player_id = p.player_id WHERE rm.ranking_date = :latest_date AND rm.source = 'tennismylife_official'"), {"latest_date": latest_date}).fetchall()
         prev_dict = {f"{r[0]} {r[1]}".strip().lower(): int(float(r[2])) for r in prev_ranks if r[2] and str(r[2]).replace(".", "").isdigit()}
         
         biggest_mover_name = "None"
@@ -89,6 +89,19 @@ def get_kpis():
                 "tournaments_syncing": tourneys_result
             }
         }
+@app.get("/rankings/meta")
+def get_rankings_meta():
+    with engine.connect() as con:
+        date_str = con.execute(text("SELECT date FROM current_rankings LIMIT 1")).scalar()
+        if date_str:
+            import datetime
+            try:
+                dt = datetime.datetime.strptime(date_str, '%Y-%m-%dT%H:%M:%S.%fZ')
+                return {"last_updated": dt.strftime('%b %d, %Y')}
+            except:
+                return {"last_updated": date_str}
+        return {"last_updated": "Unknown"}
+
 @app.get("/rankings")
 def get_rankings(limit: int = 10):
     """Fetches the top players from current_rankings and joins with player details."""
@@ -680,9 +693,9 @@ def get_player_performance(player_id: str, year: str = "2026"):
         return {
             "data": {
                 "surfaces": {
-                    "Hard": {"win_pct": h_win_pct, "stat1_label": "1ST SERVE %", "stat1_val": h_1st_pct, "stat2_label": "BP SAVED %", "stat2_val": h_bp_pct},
-                    "Clay": {"win_pct": c_win_pct, "stat1_label": "RETURN PTS %", "stat1_val": c_ret_pct, "stat2_label": "MATCHES WON", "stat2_val": c_w},
-                    "Grass": {"win_pct": g_win_pct, "stat1_label": "ACES / MATCH", "stat1_val": g_ace_match, "stat2_label": "MATCHES WON", "stat2_val": g_w}
+                    "Hard": {"win_pct": h_win_pct, "stat1_label": "1ST SERVE %", "stat1_val": h_1st_pct, "stat2_label": "BP SAVED %", "stat2_val": h_bp_pct, "matches": surfaces["Hard"]["w"] + surfaces["Hard"]["l"]},
+                    "Clay": {"win_pct": c_win_pct, "stat1_label": "RETURN PTS %", "stat1_val": c_ret_pct, "stat2_label": "MATCHES WON", "stat2_val": c_w, "matches": surfaces["Clay"]["w"] + surfaces["Clay"]["l"]},
+                    "Grass": {"win_pct": g_win_pct, "stat1_label": "ACES / MATCH", "stat1_val": g_ace_match, "stat2_label": "MATCHES WON", "stat2_val": g_w, "matches": surfaces["Grass"]["matches"]}
                 },
                 "matrix": {
                     "serve": [

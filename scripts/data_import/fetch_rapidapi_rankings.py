@@ -1,9 +1,13 @@
+import os
+from dotenv import load_dotenv
+load_dotenv()
+
 import requests
 import pandas as pd
 
 url = "https://tennis-api-atp-wta-itf.p.rapidapi.com/tennis/v2/atp/ranking/singles"
 headers = {
-    "X-RapidAPI-Key": "c79663b734mshe3f16cd56b18098p1f8467jsna4c85b39d02e",
+    "X-RapidAPI-Key": os.environ.get('RAPIDAPI_KEY'),
     "X-RapidAPI-Host": "tennis-api-atp-wta-itf.p.rapidapi.com"
 }
 

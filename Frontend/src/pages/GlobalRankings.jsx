@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 function GlobalRankings() {
   const [players, setPlayers] = useState([]);
   const [kpis, setKpis] = useState(null);
+  const [meta, setMeta] = useState(null);
   
   const [loadingRankings, setLoadingRankings] = useState(true);
   const [loadingKpis, setLoadingKpis] = useState(true);
@@ -17,6 +18,10 @@ function GlobalRankings() {
         const kpisRes = await fetch('http://localhost:8000/kpis');
         const kpisJson = await kpisRes.json();
         setKpis(kpisJson.data);
+        
+        const metaRes = await fetch('http://localhost:8000/rankings/meta');
+        const metaJson = await metaRes.json();
+        setMeta(metaJson);
       } catch (error) {
         console.error("Failed to fetch KPIs:", error);
       } finally {
@@ -48,11 +53,13 @@ function GlobalRankings() {
       <div className="page-header">
         <div>
           <h1 style={{ fontSize: '1.75rem', color: 'var(--dark-neutral)', marginBottom: '8px' }}>Global Rankings</h1>
-          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>Live ATP Ranking Data</p>
+          <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', fontWeight: 500 }}>
+            Rankings as of {meta ? meta.last_updated : '...'}
+          </p>
         </div>
         <div style={{ display: 'flex', gap: '12px' }}>
           <button className="btn btn-outline">EXPORT DATA</button>
-          <button className="btn btn-primary">SYNC LIVE</button>
+          <button className="btn btn-primary" onClick={() => alert("Server-side sync will be implemented here.")}>SYNC LIVE</button>
         </div>
       </div>
 

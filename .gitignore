@@ -2,3 +2,5 @@ unused_data/
 TML-Database/
 tml_data/
 TML-Rankings-Database/
+
+.env

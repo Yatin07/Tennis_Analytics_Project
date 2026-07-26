@@ -200,7 +200,7 @@ Plan: RapidAPI "Tennis API – ATP, WTA, ITF" (free tier)
 Script: e:\Project\scripts\data_import\fetch_rapidapi_rankings.py
 
 Headers used:
-  X-RapidAPI-Key:  c79663b734mshe3f16cd56b18098p1f8467jsna4c85b39d02e
+  X-RapidAPI-Key:  see .env
   X-RapidAPI-Host: tennis-api-atp-wta-itf.p.rapidapi.com
 
 ### Refresh Policy
