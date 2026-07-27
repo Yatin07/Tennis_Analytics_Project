@@ -385,6 +385,10 @@ During a QA pass of the data flowing into the UI, we discovered two major bugs t
 1. **The String Decimal Join Failure**: When attempting to find the "Biggest Mover", our backend joined `current_rankings` with the most recent data in `rankings_master`. However, `rankings_master` stores ranks as string floats (e.g., `'1.0'`, `'15.0'`). Our Python logic used `.isdigit()` to filter, which evaluates to `False` for decimals, causing the historical dictionary to silently drop every player. We fixed this by safely casting via `int(float())`.
 2. **The Swallowed `ValueError`**: Sinner's 2026 matches were returning exactly 0 for all granular stats (like Aces, 1st Serve %, etc.). The raw data was correctly populated in the `matches` table, but the stats were stored as string decimals (`'45.0'`). When the backend attempted `int('45.0')`, it threw a `ValueError`. Because this logic was wrapped in a generic `try/except: pass` block, the exception was silently caught and the stat was skipped, resulting in 0s across the board. We fixed this by updating all stat aggregations to explicitly cast `int(float(value))`.
 
+### 6. Architectural Lessons & Pitfalls
+- **Avoid Bare Except Blocks for Data Parsing:** A major pitfall in our initial backend logic was using `try: val = int(float(m[x])) except: val = 0` when extracting stats like aces or serve points. While convenient, this silently masks missing, null, or malformed data as a legitimate `0` performance (e.g., reporting 0 aces instead of "data missing"). Future charts/endpoints must log these failures or handle missing data explicitly rather than defaulting to zero.
+- **Route-Level vs Client-Side Fallbacks:** When handling invalid or default URL parameters (like an empty `/player` route), resolving the fallback (e.g. fetching the #1 player) at the backend route level is vastly superior to client-side redirects, saving round trips and centralizing error handling.
+
 ---
 
 ## 🛠️ Phase 11: Routing Robustness & UI Polish
