@@ -203,6 +203,7 @@ def get_player_full_profile(player_id: str, year: str = "2026", history: str = "
                     for p in all_p:
                         norm_db = normalize_name(f"{p[1]} {p[2]}")
                         if norm_db == norm_target:
+                            player_id = p[0]
                             player_row = con.execute(p_query, {"pid": p[0]}).fetchone()
                             break
                 except: pass
@@ -677,18 +678,25 @@ def get_player_performance(player_id: str, year: str = "2026"):
         recent_matches = con.execute(recent_matches_query, {"pid": player_id}).fetchall()
         
         real_recent_aces = []
+        recent_tourneys = []
+        recent_dates = []
         for r in recent_matches:
             try:
                 aces = int(float(r[3])) if r[2] == player_id else int(float(r[4]))
-            except:
+            except Exception as e:
+                print(f"Missing or invalid ace data for match in {r[0]} on {r[1]}")
                 aces = 0
             real_recent_aces.append(aces)
+            recent_tourneys.append(r[0])
+            recent_dates.append(r[1])
         
         # Reverse to display oldest-to-newest left-to-right (chronological)
         real_recent_aces.reverse()
+        recent_tourneys.reverse()
+        recent_dates.reverse()
         
         # Format bar chart data
-        chart_data = [{"match": i+1, "aces": a} for i, a in enumerate(real_recent_aces)]
+        chart_data = [{"match": i+1, "aces": a, "tourney_name": t, "tourney_date": d} for i, (a, t, d) in enumerate(zip(real_recent_aces, recent_tourneys, recent_dates))]
 
         return {
             "data": {
