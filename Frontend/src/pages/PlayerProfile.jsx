@@ -13,7 +13,8 @@ function PlayerProfile() {
       setLoading(true);
       try {
         const fetchId = id || "default";
-        const res = await fetch(`http://localhost:8000/player/${fetchId}/full_profile?history=${historyMode}`);
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        const res = await fetch(`${API_URL}/player/${fetchId}/full_profile?history=${historyMode}`);
         const json = await res.json();
         setProfile(json.data);
       } catch (err) {

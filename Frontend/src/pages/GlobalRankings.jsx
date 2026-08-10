@@ -15,11 +15,12 @@ function GlobalRankings() {
   useEffect(() => {
     const fetchKpis = async () => {
       try {
-        const kpisRes = await fetch('http://localhost:8000/kpis');
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        const kpisRes = await fetch(`${API_URL}/kpis`);
         const kpisJson = await kpisRes.json();
         setKpis(kpisJson.data);
         
-        const metaRes = await fetch('http://localhost:8000/rankings/meta');
+        const metaRes = await fetch(`${API_URL}/rankings/meta`);
         const metaJson = await metaRes.json();
         setMeta(metaJson);
       } catch (error) {
@@ -35,7 +36,8 @@ function GlobalRankings() {
     const fetchRankings = async () => {
       setLoadingRankings(true); 
       try {
-        const rankingsRes = await fetch(`http://localhost:8000/rankings?limit=${rankingLimit}`);
+        const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+        const rankingsRes = await fetch(`${API_URL}/rankings?limit=${rankingLimit}`);
         const rankingsJson = await rankingsRes.json();
         setPlayers(rankingsJson.data);
       } catch (error) {
