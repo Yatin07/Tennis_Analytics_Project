@@ -420,3 +420,21 @@ When building charts (like "Last 10 Matches"), it is critical to separate the qu
 2. **Dedicated Queries for Charts**: To fix this, we reverted the YTD query to fetch all year data (without sorting/limits) and added a dedicated query strictly for the chart: `ORDER BY tourney_date DESC LIMIT 10`.
 3. **Chronological UI Display**: A database `DESC` sort gives you the newest items first, which is great for fetching "the last 10". However, a line/bar chart usually reads left-to-right (oldest-to-newest). We resolve this by calling `.reverse()` on that 10-item list in Python *after* fetching it from the DB.
 4. **Validating Data Scope**: If recent data appears outdated (e.g. spring tournaments showing up as "latest"), always verify the `MAX(date)` in the database snapshot before assuming a sorting bug. In our case, Sinner's most recent match in the DB was `20260528`, confirming the ordering logic was correct based on available data.
+
+---
+
+## 🤖 Phase 13: Machine Learning Data Readiness & Feature Engineering
+After building a fully functional web application, we began preparing the data for our Predictive Machine Learning Model (XGBoost). Before we can train an AI, we must convert raw database records into mathematically useful "Features."
+
+### 1. The Target Leakage Problem
+Raw match data in our database always has a `winner_id` and a `loser_id`. If we feed this directly into a model, the model will just memorize that "the winner always wins." 
+*   **The Fix:** We must randomize the data into `Player 1 (p1)` and `Player 2 (p2)`. We then create a binary "Target Variable" called `target_p1_won`. If `p1` was the winner, the target is `1`. If `p2` was the winner, the target is `0`. This forces the model to learn *why* a player won, rather than just reading the answer key.
+
+### 2. Time-Aware Feature Engineering (Rolling Averages)
+A machine learning model cannot predict a match based purely on a player's ID. It needs to know how well the player was performing *at the exact moment they stepped onto the court*.
+*   **The Process:** We built a Python script (`build_features.py`) that fetches all matches chronologically from 2010 onwards. 
+*   **The State Tracker:** As the script iterates through time, it maintains a running history for every player. Before it processes a match, it calculates the player's win percentage, average aces, and first-serve percentage over their *last 10 matches*. 
+*   **Preventing Future Leakage:** Crucially, a match's stats are only added to a player's rolling average *after* the features for that match have been extracted. This ensures the model never peeks into the future.
+
+### 3. Creating the ML Dataset
+The final output of this pipeline is a pristine, flat file (`ml_features.csv`) containing over 45,000 rows. Each row represents a historical match, loaded with the pre-match ranking, H2H record, and recent momentum metrics for both players, alongside the binary outcome. This is the exact fuel required to train our XGBoost tree!
