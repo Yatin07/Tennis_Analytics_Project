@@ -438,3 +438,18 @@ A machine learning model cannot predict a match based purely on a player's ID. I
 
 ### 3. Creating the ML Dataset
 The final output of this pipeline is a pristine, flat file (`ml_features.csv`) containing over 45,000 rows. Each row represents a historical match, loaded with the pre-match ranking, H2H record, and recent momentum metrics for both players, alongside the binary outcome. This is the exact fuel required to train our XGBoost tree!
+
+---
+
+## 🔬 Phase 14: Iterative Feature Engineering & Baseline Testing
+To ensure our model actually learns predictive signals (and isn't just a complicated way to guess the better-ranked player), we established a **Naive Baseline** on the clean 2025 Test Set:
+*   **Naive Baseline Accuracy:** **64.69%** (simply predicting the player with the lower numerical rank wins).
+
+We then began systematically adding features one by one to measure their isolated impact against this baseline.
+
+### Iteration 1: Adding Elo Rating
+*   **Implementation:** We calculated a standard chronological Elo rating for every player starting at 1500, updating it match-by-match strictly *after* feature extraction to prevent peeking. We used a standard K-factor of 32.
+*   **Results:** 
+    *   Test Accuracy: **64.96%** (Delta: +0.27%)
+    *   Test Log Loss: **0.6162**
+*   **Analysis:** Elo successfully added real signal. In the feature importance ranking, `p1_elo` and `p2_elo` marginally beat out the official ATP ranks as the most predictive features.
