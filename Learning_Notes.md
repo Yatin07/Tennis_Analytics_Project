@@ -447,9 +447,30 @@ To ensure our model actually learns predictive signals (and isn't just a complic
 
 We then began systematically adding features one by one to measure their isolated impact against this baseline.
 
-### Iteration 1: Adding Elo Rating
+### Iteration 1: Adding Static Elo Rating
 *   **Implementation:** We calculated a standard chronological Elo rating for every player starting at 1500, updating it match-by-match strictly *after* feature extraction to prevent peeking. We used a standard K-factor of 32.
 *   **Results:** 
-    *   Test Accuracy: **64.96%** (Delta: +0.27%)
+    *   Test Accuracy: **64.96%** (Delta vs Baseline: +0.27%)
     *   Test Log Loss: **0.6162**
 *   **Analysis:** Elo successfully added real signal. In the feature importance ranking, `p1_elo` and `p2_elo` marginally beat out the official ATP ranks as the most predictive features.
+
+### Iteration 1b: Kovalchik Decreasing K-Factor
+*   **Implementation:** We replaced the static K=32 with the Kovalchik formula: `K = 250 / (matches_played + 5)^0.4`. This allows a player's Elo to swing wildly during their rookie matches but stabilize as they become veterans.
+*   **Results:**
+    *   Test Accuracy: **64.49%**
+    *   Test Log Loss: **0.6144**
+*   **Analysis:** Interestingly, while strict binary *Accuracy* dropped slightly below our baseline (64.69%), the *Log Loss* actually improved (0.6144 vs 0.6162). This means the model's underlying probabilities became more accurate and confident. Furthermore, `p1_elo` (0.28) and `p2_elo` (0.27) decisively crushed the official ATP ranks (0.23) in feature importance.
+
+### Iteration 1c: Surface-Specific Blended Elo
+*   **Implementation:** We tracked a separate Elo for Hard/Clay/Grass (mapping Carpet to Hard) and created a blended feature: `0.7 * Overall_Elo + 0.3 * Surface_Elo`. 
+*   **Results:**
+    *   Test Accuracy: **64.45%**
+    *   Test Log Loss: **0.6147**
+*   **Analysis:** The blended Elo features absolutely dominated the model, soaking up massive feature importance (0.25 and 0.21) and rendering the official ATP ranks nearly irrelevant (0.11). However, it did not strictly improve binary accuracy on the 2025 Test Set.
+
+### Iteration 2: Adding Rolling Win % (Overall & Surface)
+*   **Implementation:** Building on top of the Blended Elo model, we added rolling win percentages for both the player's last 10 matches overall, and their last 10 matches on the specific surface of the upcoming match.
+*   **Results:**
+    *   Test Accuracy: **64.12%** *(Delta vs Baseline: -0.57%)*
+    *   Test Log Loss: **0.6137** *(Improved vs Iteration 1c)*
+*   **Analysis:** We are observing a fascinating divergence. The strict binary Accuracy continues to dip further below the 64.69% baseline, but the Log Loss (which measures how perfectly calibrated the model's probabilities are) continues to improve! This means the model is getting "smarter" about confidence levels (e.g. knowing when a match is truly 50/50 vs 80/20), even if its top-pick accuracy is suffering from the added noise of these new features. Feature importance wise, the surface-specific win % contributed about equally to the overall recent win % (~0.03 each), but both were dwarfed by the Blended Elo metrics (~0.25+).
