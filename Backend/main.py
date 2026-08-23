@@ -1,9 +1,13 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import create_engine, text
 import ast
 from datetime import datetime
-
+import os
+import pickle
+import pandas as pd
+import xgboost as xgb
 # 1. Initialize the FastAPI app
 app = FastAPI(title="Tennis ATP API")
 LEAGUE_AVG_CACHE = {}
@@ -785,3 +789,78 @@ def get_h2h(player1_id: str, player2_id: str):
             },
             "matches": match_history
         }
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+MODEL_PATH = os.path.join(BASE_DIR, 'final_xgb_model.json')
+STATES_PATH = os.path.join(BASE_DIR, 'current_player_states.pkl')
+
+ml_model = None
+player_states = None
+
+if os.path.exists(MODEL_PATH) and os.path.exists(STATES_PATH):
+    try:
+        ml_model = xgb.XGBClassifier()
+        ml_model.load_model(MODEL_PATH)
+        with open(STATES_PATH, 'rb') as f:
+            player_states = pickle.load(f)
+        print("Successfully loaded XGBoost model and player states.")
+    except Exception as e:
+        print(f"Failed to load ML artifacts: {e}")
+
+class PredictionRequest(BaseModel):
+    p1_id: str
+    p2_id: str
+    surface: str = "Hard"
+
+@app.post("/api/predict")
+def predict_match(req: PredictionRequest):
+    if ml_model is None or player_states is None:
+        raise HTTPException(status_code=503, detail="Prediction model is not currently available.")
+    
+    elo_overall = player_states.get('elo_overall', {})
+    elo_surface = player_states.get('elo_surface', {})
+    hist_all = player_states.get('history_overall', {})
+    hist_surf = player_states.get('history_surface', {})
+    latest_rank = player_states.get('latest_rank', {})
+    
+    surface = 'Hard' if req.surface == 'Carpet' else req.surface
+    
+    p1_elo = elo_overall.get(req.p1_id, 1500)
+    p2_elo = elo_overall.get(req.p2_id, 1500)
+    p1_surf_elo = elo_surface.get((req.p1_id, surface), 1500)
+    p2_surf_elo = elo_surface.get((req.p2_id, surface), 1500)
+    
+    def calc_win_pct(hist):
+        return sum(hist)/len(hist) if hist else 0.5
+        
+    p1_recent = calc_win_pct(hist_all.get(req.p1_id, []))
+    p2_recent = calc_win_pct(hist_all.get(req.p2_id, []))
+    p1_surf_recent = calc_win_pct(hist_surf.get((req.p1_id, surface), []))
+    p2_surf_recent = calc_win_pct(hist_surf.get((req.p2_id, surface), []))
+    
+    p1_rank = latest_rank.get(req.p1_id, 9999)
+    p2_rank = latest_rank.get(req.p2_id, 9999)
+    
+    p1_blended = 0.7 * p1_elo + 0.3 * p1_surf_elo
+    p2_blended = 0.7 * p2_elo + 0.3 * p2_surf_elo
+    
+    features = pd.DataFrame([{
+        'p1_rank': p1_rank,
+        'p2_rank': p2_rank,
+        'p1_blended_elo': p1_blended,
+        'p2_blended_elo': p2_blended,
+        'p1_recent_win_pct': p1_recent,
+        'p2_recent_win_pct': p2_recent,
+        'p1_surface_win_pct': p1_surf_recent,
+        'p2_surface_win_pct': p2_surf_recent
+    }])
+    
+    prob_p1 = ml_model.predict_proba(features)[0, 1]
+    
+    return {
+        "p1_id": req.p1_id,
+        "p2_id": req.p2_id,
+        "surface": req.surface,
+        "prob_p1_win": float(prob_p1),
+        "prob_p2_win": float(1 - prob_p1)
+    }
