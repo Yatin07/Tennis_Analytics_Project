@@ -3,6 +3,7 @@ import { BrowserRouter, Routes, Route, Link, useLocation } from 'react-router-do
 import GlobalRankings from './pages/GlobalRankings';
 import PlayerProfile from './pages/PlayerProfile';
 import PerformanceAnalysis from './pages/PerformanceAnalysis';
+import MatchPredictor from './pages/MatchPredictor';
 import './App.css';
 
 // Small wrapper component to get access to useLocation hook
@@ -28,6 +29,9 @@ function Layout() {
           <Link to="/performance" className={`nav-item ${location.pathname.startsWith('/performance') ? 'active' : ''}`}>
             Performance Analysis
           </Link>
+          <Link to="/predict" className={`nav-item ${location.pathname.startsWith('/predict') ? 'active' : ''}`}>
+            Match Predictor
+          </Link>
           <a className="nav-item">H2H Analysis</a>
           <a className="nav-item">Tournament Data</a>
         </nav>
@@ -51,6 +55,7 @@ function Layout() {
           <Route path="/player" element={<PlayerProfile />} />
           <Route path="/player/:id" element={<PlayerProfile />} />
           <Route path="/performance" element={<PerformanceAnalysis />} />
+          <Route path="/predict" element={<MatchPredictor />} />
         </Routes>
       </div>
     </div>
