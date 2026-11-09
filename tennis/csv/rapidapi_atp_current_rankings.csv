@@ -1,0 +1,101 @@
+id,date,point,position,player,rankingPoints
+51949441,2026-06-22T00:00:00.000Z,13450,1,"{'id': 47275, 'name': 'Jannik Sinner', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",13450
+51949442,2026-06-22T00:00:00.000Z,9460,2,"{'id': 68074, 'name': 'Carlos Alcaraz', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",9460
+51949443,2026-06-22T00:00:00.000Z,7190,3,"{'id': 24008, 'name': 'Alexander Zverev', 'countryAcr': 'GER', 'country': {'name': 'Germany', 'acronym': 'GER'}}",7190
+51949444,2026-06-22T00:00:00.000Z,4440,4,"{'id': 40434, 'name': 'Felix Auger Aliassime', 'countryAcr': 'CAN', 'country': {'name': 'Canada', 'acronym': 'CAN'}}",4440
+51949445,2026-06-22T00:00:00.000Z,4160,5,"{'id': 87562, 'name': 'Ben Shelton', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",4160
+51949446,2026-06-22T00:00:00.000Z,4110,6,"{'id': 39309, 'name': 'Alex De Minaur', 'countryAcr': 'AUS', 'country': {'name': 'Australia', 'acronym': 'AUS'}}",4110
+51949447,2026-06-22T00:00:00.000Z,3915,7,"{'id': 29932, 'name': 'Taylor Fritz', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",3915
+51949448,2026-06-22T00:00:00.000Z,3760,8,"{'id': 5992, 'name': 'Novak Djokovic', 'countryAcr': 'SRB', 'country': {'name': 'Serbia', 'acronym': 'SRB'}}",3760
+51949449,2026-06-22T00:00:00.000Z,3580,9,"{'id': 22807, 'name': 'Daniil Medvedev', 'countryAcr': 'RUS', 'country': {'name': 'Russia', 'acronym': 'RUS'}}",3580
+51949450,2026-06-22T00:00:00.000Z,3460,10,"{'id': 67546, 'name': 'Flavio Cobolli', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",3460
+51949451,2026-06-22T00:00:00.000Z,2620,11,"{'id': 24245, 'name': 'Alexander Bublik', 'countryAcr': 'KAZ', 'country': {'name': 'Kazakhstan', 'acronym': 'KAZ'}}",2620
+51949452,2026-06-22T00:00:00.000Z,2425,12,"{'id': 33648, 'name': 'Casper Ruud', 'countryAcr': 'NOR', 'country': {'name': 'Norway', 'acronym': 'NOR'}}",2425
+51949453,2026-06-22T00:00:00.000Z,2420,13,"{'id': 29372, 'name': 'Andrey Rublev', 'countryAcr': 'RUS', 'country': {'name': 'Russia', 'acronym': 'RUS'}}",2420
+51949454,2026-06-22T00:00:00.000Z,2360,14,"{'id': 61838, 'name': 'Jiri Lehecka', 'countryAcr': 'CZE', 'country': {'name': 'Czech Republic', 'acronym': 'CZE'}}",2360
+51949455,2026-06-22T00:00:00.000Z,2325,15,"{'id': 63572, 'name': 'Lorenzo Musetti', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",2325
+51949456,2026-06-22T00:00:00.000Z,2300,16,"{'id': 76127, 'name': 'Luciano Darderi', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",2300
+51949457,2026-06-22T00:00:00.000Z,2295,17,"{'id': 86691, 'name': 'Jakub Mensik', 'countryAcr': 'CZE', 'country': {'name': 'Czech Republic', 'acronym': 'CZE'}}",2295
+51949458,2026-06-22T00:00:00.000Z,2290,18,"{'id': 93452, 'name': 'Learner Tien', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",2290
+51949459,2026-06-22T00:00:00.000Z,2180,19,"{'id': 29939, 'name': 'Frances Tiafoe', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",2180
+51949460,2026-06-22T00:00:00.000Z,2138,20,"{'id': 36594, 'name': 'Valentin Vacherot', 'countryAcr': 'MON', 'country': {'name': 'Monaco', 'acronym': 'MON'}}",2138
+51949461,2026-06-22T00:00:00.000Z,2110,21,"{'id': 52279, 'name': 'Francisco Cerundolo', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",2110
+51949462,2026-06-22T00:00:00.000Z,2080,22,"{'id': 25543, 'name': 'Karen Khachanov', 'countryAcr': 'RUS', 'country': {'name': 'Russia', 'acronym': 'RUS'}}",2080
+51949463,2026-06-22T00:00:00.000Z,1940,23,"{'id': 83135, 'name': 'Arthur Fils', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",1940
+51949464,2026-06-22T00:00:00.000Z,1925,24,"{'id': 29935, 'name': 'Tommy Paul', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",1925
+51949465,2026-06-22T00:00:00.000Z,1910,25,"{'id': 36519, 'name': 'Alejandro Davidovich Fokina', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",1910
+51949466,2026-06-22T00:00:00.000Z,1849,26,"{'id': 99691, 'name': 'Rafael Jodar', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",1849
+51949467,2026-06-22T00:00:00.000Z,1735,27,"{'id': 91521, 'name': 'Joao Fonseca', 'countryAcr': 'BRA', 'country': {'name': 'Brazil', 'acronym': 'BRA'}}",1735
+51949468,2026-06-22T00:00:00.000Z,1688,28,"{'id': 28170, 'name': 'Arthur Rinderknech', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",1688
+51949469,2026-06-22T00:00:00.000Z,1595,29,"{'id': 27851, 'name': 'Cameron Norrie', 'countryAcr': 'GBR', 'country': {'name': 'Great Britain', 'acronym': 'GBR'}}",1595
+51949470,2026-06-22T00:00:00.000Z,1510,30,"{'id': 38911, 'name': 'Ugo Humbert', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",1510
+51949471,2026-06-22T00:00:00.000Z,1485,31,"{'id': 56846, 'name': 'Brandon Nakashima', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",1485
+51949472,2026-06-22T00:00:00.000Z,1460,32,"{'id': 37532, 'name': 'Tomas Martin Etcheverry', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",1460
+51949473,2026-06-22T00:00:00.000Z,1428,33,"{'id': 30087, 'name': 'Alejandro Tabilo', 'countryAcr': 'CHI', 'country': {'name': 'Chile', 'acronym': 'CHI'}}",1428
+51949474,2026-06-22T00:00:00.000Z,1360,34,"{'id': 79113, 'name': 'Ignacio Buse', 'countryAcr': 'PER', 'country': {'name': 'Peru', 'acronym': 'PER'}}",1360
+51949475,2026-06-22T00:00:00.000Z,1336,35,"{'id': 73956, 'name': 'Matteo Arnaldi', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",1336
+51949476,2026-06-22T00:00:00.000Z,1278,36,"{'id': 36263, 'name': 'Corentin Moutet', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",1278
+51949477,2026-06-22T00:00:00.000Z,1275,37,"{'id': 88766, 'name': 'Alexander Blockx', 'countryAcr': 'BEL', 'country': {'name': 'Belgium', 'acronym': 'BEL'}}",1275
+51949478,2026-06-22T00:00:00.000Z,1165,38,"{'id': 66828, 'name': 'Mariano Navone', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",1165
+51949479,2026-06-22T00:00:00.000Z,1165,39,"{'id': 33860, 'name': 'Tallon Griekspoor', 'countryAcr': 'NED', 'country': {'name': 'Netherlands', 'acronym': 'NED'}}",1165
+51949480,2026-06-22T00:00:00.000Z,1139,40,"{'id': 7806, 'name': 'Adrian Mannarino', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",1139
+51949481,2026-06-22T00:00:00.000Z,1130,41,"{'id': 33502, 'name': 'Denis Shapovalov', 'countryAcr': 'CAN', 'country': {'name': 'Canada', 'acronym': 'CAN'}}",1130
+51949482,2026-06-22T00:00:00.000Z,1115,42,"{'id': 92985, 'name': 'Alex Michelsen', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",1115
+51949483,2026-06-22T00:00:00.000Z,1069,43,"{'id': 84235, 'name': 'Raphael Collignon', 'countryAcr': 'BEL', 'country': {'name': 'Belgium', 'acronym': 'BEL'}}",1069
+51949484,2026-06-22T00:00:00.000Z,1065,44,"{'id': 31358, 'name': 'Jaume Antoni Munar Clar', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",1065
+51949485,2026-06-22T00:00:00.000Z,1055,45,"{'id': 52934, 'name': 'Juan Manuel Cerundolo', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",1055
+51949486,2026-06-22T00:00:00.000Z,1032,46,"{'id': 28898, 'name': 'Kamil Majchrzak', 'countryAcr': 'POL', 'country': {'name': 'Poland', 'acronym': 'POL'}}",1032
+51949487,2026-06-22T00:00:00.000Z,1020,47,"{'id': 58327, 'name': 'Tomas Machac', 'countryAcr': 'CZE', 'country': {'name': 'Czech Republic', 'acronym': 'CZE'}}",1020
+51949488,2026-06-22T00:00:00.000Z,1010,48,"{'id': 37741, 'name': 'Zizou Bergs', 'countryAcr': 'BEL', 'country': {'name': 'Belgium', 'acronym': 'BEL'}}",1010
+51949489,2026-06-22T00:00:00.000Z,985,49,"{'id': 29812, 'name': 'Matteo Berrettini', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",985
+51949490,2026-06-22T00:00:00.000Z,982,50,"{'id': 67535, 'name': 'Terence Atmane', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",982
+51949491,2026-06-22T00:00:00.000Z,980,51,"{'id': 34337, 'name': 'Miomir Kecmanovic', 'countryAcr': 'SRB', 'country': {'name': 'Serbia', 'acronym': 'SRB'}}",980
+51949492,2026-06-22T00:00:00.000Z,969,52,"{'id': 24249, 'name': 'Botic Van De Zandschulp', 'countryAcr': 'NED', 'country': {'name': 'Netherlands', 'acronym': 'NED'}}",969
+51949493,2026-06-22T00:00:00.000Z,945,53,"{'id': 31446, 'name': 'Nuno Borges', 'countryAcr': 'POR', 'country': {'name': 'Portugal', 'acronym': 'POR'}}",945
+51949494,2026-06-22T00:00:00.000Z,944,54,"{'id': 52394, 'name': 'Thiago Agustin Tirante', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",944
+51949495,2026-06-22T00:00:00.000Z,940,55,"{'id': 14856, 'name': 'Yannick Hanfmann', 'countryAcr': 'GER', 'country': {'name': 'Germany', 'acronym': 'GER'}}",940
+51949496,2026-06-22T00:00:00.000Z,935,56,"{'id': 52721, 'name': 'Sebastian Baez', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",935
+51949497,2026-06-22T00:00:00.000Z,930,57,"{'id': 42229, 'name': 'Camilo Ugo Carabelli', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",930
+51949498,2026-06-22T00:00:00.000Z,926,58,"{'id': 94493, 'name': 'Martin Landaluce', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",926
+51949499,2026-06-22T00:00:00.000Z,924,59,"{'id': 29732, 'name': 'Daniel Altmaier', 'countryAcr': 'GER', 'country': {'name': 'Germany', 'acronym': 'GER'}}",924
+51949500,2026-06-22T00:00:00.000Z,911,60,"{'id': 6101, 'name': 'Marin Cilic', 'countryAcr': 'CRO', 'country': {'name': 'Croatia', 'acronym': 'CRO'}}",911
+51949501,2026-06-22T00:00:00.000Z,900,61,"{'id': 42451, 'name': 'Sebastian Korda', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",900
+51949502,2026-06-22T00:00:00.000Z,895,62,"{'id': 52140, 'name': 'Fabian Marozsan', 'countryAcr': 'HUN', 'country': {'name': 'Hungary', 'acronym': 'HUN'}}",895
+51949503,2026-06-22T00:00:00.000Z,894,63,"{'id': 82269, 'name': 'Ethan Quinn', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",894
+51949504,2026-06-22T00:00:00.000Z,894,64,"{'id': 79060, 'name': 'Hamad Medjedovic', 'countryAcr': 'SRB', 'country': {'name': 'Serbia', 'acronym': 'SRB'}}",894
+51949505,2026-06-22T00:00:00.000Z,876,65,"{'id': 72578, 'name': 'Mattia Bellucci', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",876
+51949506,2026-06-22T00:00:00.000Z,875,66,"{'id': 70705, 'name': 'Roman Andres Burruchaga', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",875
+51949507,2026-06-22T00:00:00.000Z,867,67,"{'id': 40609, 'name': 'Jenson Brooksby', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",867
+51949508,2026-06-22T00:00:00.000Z,856,68,"{'id': 42971, 'name': 'Vit Kopriva', 'countryAcr': 'CZE', 'country': {'name': 'Czech Republic', 'acronym': 'CZE'}}",856
+51949509,2026-06-22T00:00:00.000Z,848,69,"{'id': 73620, 'name': 'Zachary Svajda', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",848
+51949510,2026-06-22T00:00:00.000Z,837,70,"{'id': 39152, 'name': 'Aleksandar Kovacevic', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",837
+51949511,2026-06-22T00:00:00.000Z,834,71,"{'id': 14432, 'name': 'Pablo Carreno-Busta', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",834
+51949512,2026-06-22T00:00:00.000Z,833,72,"{'id': 31392, 'name': 'Lorenzo Sonego', 'countryAcr': 'ITA', 'country': {'name': 'Italy', 'acronym': 'ITA'}}",833
+51949513,2026-06-22T00:00:00.000Z,828,73,"{'id': 80391, 'name': 'Adolfo Daniel Vallejo', 'countryAcr': 'PAR', 'country': {'name': 'Paraguay', 'acronym': 'PAR'}}",828
+51949514,2026-06-22T00:00:00.000Z,808,74,"{'id': 59166, 'name': 'Jesper De Jong', 'countryAcr': 'NED', 'country': {'name': 'Netherlands', 'acronym': 'NED'}}",808
+51949515,2026-06-22T00:00:00.000Z,798,75,"{'id': 61857, 'name': 'Valentin Royer', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",798
+51949516,2026-06-22T00:00:00.000Z,781,76,"{'id': 13674, 'name': 'Marton Fucsovics', 'countryAcr': 'HUN', 'country': {'name': 'Hungary', 'acronym': 'HUN'}}",781
+51949517,2026-06-22T00:00:00.000Z,779,77,"{'id': 14177, 'name': 'Jan-Lennard Struff', 'countryAcr': 'GER', 'country': {'name': 'Germany', 'acronym': 'GER'}}",779
+51949518,2026-06-22T00:00:00.000Z,776,78,"{'id': 11517, 'name': 'James Duckworth', 'countryAcr': 'AUS', 'country': {'name': 'Australia', 'acronym': 'AUS'}}",776
+51949519,2026-06-22T00:00:00.000Z,760,79,"{'id': 69471, 'name': 'Holger Rune', 'countryAcr': 'DEN', 'country': {'name': 'Denmark', 'acronym': 'DEN'}}",760
+51949520,2026-06-22T00:00:00.000Z,757,80,"{'id': 70873, 'name': 'Arthur Cazaux', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",757
+51949521,2026-06-22T00:00:00.000Z,735,81,"{'id': 85899, 'name': 'Dino Prizmic', 'countryAcr': 'CRO', 'country': {'name': 'Croatia', 'acronym': 'CRO'}}",735
+51949522,2026-06-22T00:00:00.000Z,735,82,"{'id': 82371, 'name': 'Luca Van Assche', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",735
+51949523,2026-06-22T00:00:00.000Z,717,83,"{'id': 58149, 'name': 'Rinky Hijikata', 'countryAcr': 'AUS', 'country': {'name': 'Australia', 'acronym': 'AUS'}}",717
+51949524,2026-06-22T00:00:00.000Z,710,84,"{'id': 71174, 'name': 'Giovanni Mpetshi Perricard', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",710
+51949525,2026-06-22T00:00:00.000Z,706,85,"{'id': 83223, 'name': 'Daniel Merida Aguilar', 'countryAcr': 'ESP', 'country': {'name': 'Spain', 'acronym': 'ESP'}}",706
+51949526,2026-06-22T00:00:00.000Z,705,86,"{'id': 18736, 'name': 'Marcos Giron', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",705
+51949527,2026-06-22T00:00:00.000Z,704,87,"{'id': 56197, 'name': 'Emilio Nava', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",704
+51949528,2026-06-22T00:00:00.000Z,700,88,"{'id': 30470, 'name': 'Stefanos Tsitsipas', 'countryAcr': 'GRE', 'country': {'name': 'Greece', 'acronym': 'GRE'}}",700
+51949529,2026-06-22T00:00:00.000Z,691,89,"{'id': 39863, 'name': 'Sho Shimabukuro', 'countryAcr': 'JPN', 'country': {'name': 'Japan', 'acronym': 'JPN'}}",691
+51949530,2026-06-22T00:00:00.000Z,688,90,"{'id': 61971, 'name': 'Francisco Comesana', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",688
+51949531,2026-06-22T00:00:00.000Z,685,91,"{'id': 68627, 'name': 'Gabriel Diallo', 'countryAcr': 'CAN', 'country': {'name': 'Canada', 'acronym': 'CAN'}}",685
+51949532,2026-06-22T00:00:00.000Z,676,92,"{'id': 47752, 'name': 'Adam Walton', 'countryAcr': 'AUS', 'country': {'name': 'Australia', 'acronym': 'AUS'}}",676
+51949533,2026-06-22T00:00:00.000Z,673,93,"{'id': 28899, 'name': 'Benjamin Bonzi', 'countryAcr': 'FRA', 'country': {'name': 'France', 'acronym': 'FRA'}}",673
+51949534,2026-06-22T00:00:00.000Z,670,94,"{'id': 12653, 'name': 'Marco Trungelliti', 'countryAcr': 'ARG', 'country': {'name': 'Argentina', 'acronym': 'ARG'}}",670
+51949535,2026-06-22T00:00:00.000Z,665,95,"{'id': 26473, 'name': 'Hubert Hurkacz', 'countryAcr': 'POL', 'country': {'name': 'Poland', 'acronym': 'POL'}}",665
+51949536,2026-06-22T00:00:00.000Z,662,96,"{'id': 71083, 'name': 'Eliot Spizzirri', 'countryAcr': 'USA', 'country': {'name': 'United States', 'acronym': 'USA'}}",662
+51949537,2026-06-22T00:00:00.000Z,660,97,"{'id': 83795, 'name': 'Jaime Faria', 'countryAcr': 'POR', 'country': {'name': 'Portugal', 'acronym': 'POR'}}",660
+51949538,2026-06-22T00:00:00.000Z,658,98,"{'id': 64891, 'name': 'Alexander Shevchenko', 'countryAcr': 'KAZ', 'country': {'name': 'Kazakhstan', 'acronym': 'KAZ'}}",658
+51949539,2026-06-22T00:00:00.000Z,634,99,"{'id': 39310, 'name': 'Yibing Wu', 'countryAcr': 'CHN', 'country': {'name': 'China', 'acronym': 'CHN'}}",634
+51949540,2026-06-22T00:00:00.000Z,630,100,"{'id': 34233, 'name': 'Alexei Popyrin', 'countryAcr': 'AUS', 'country': {'name': 'Australia', 'acronym': 'AUS'}}",630

@@ -4,3 +4,12 @@ tml_data/
 TML-Rankings-Database/
 
 .env
+__pycache__/
+*.py[cod]
+*$py.class
+dist/
+node_modules/
+
+# Large CSV files exceeding GitHub 100MB limit (compressed zip and parquet are tracked instead)
+tennis/csv/rankings_master.csv
+tennis/csv/rankings_master_updated.csv

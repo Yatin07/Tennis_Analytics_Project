@@ -11,8 +11,10 @@ export default function MatchPredictor() {
   const [prediction, setPrediction] = useState(null);
   const [error, setError] = useState(null);
 
+  const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8000';
+
   useEffect(() => {
-    fetch('http://localhost:8000/rankings?limit=200')
+    fetch(`${API_URL}/rankings?limit=200`)
       .then(res => res.json())
       .then(data => {
         if (data.data) {
@@ -41,7 +43,7 @@ export default function MatchPredictor() {
     setPrediction(null);
 
     try {
-      const response = await fetch('http://localhost:8000/api/predict', {
+      const response = await fetch(`${API_URL}/api/predict`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ p1_id: p1Id, p2_id: p2Id, surface })
