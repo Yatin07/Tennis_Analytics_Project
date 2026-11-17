@@ -500,3 +500,12 @@ The model is slightly overconfident in the 50-90% probability bands (predicting 
 Our custom `p1_blended_elo` and `p2_blended_elo` absolutely dominate the model, validating our feature engineering. The official ATP `rank` features are relegated to secondary importance, and `rolling_win_pct` features act as minor final nudges. 
 
 *Artifacts `final_xgb_model.json` and `model_card.md` have been generated and saved for deployment.*
+
+---
+
+## 🚀 Phase 16: Full-Stack Integration & Match Predictor UI
+We integrated the finalized Margin of Victory Elo + Win % model into our production web stack:
+1. **FastAPI Model Serving (`/api/predict`)**: Exposes a real-time prediction endpoint that accepts any two player IDs and a court surface (Hard, Clay, Grass), looks up their live Margin of Victory blended Elo ratings and rolling 10-match win percentages from in-memory state snapshots (`current_player_states.pkl`), and executes sub-second inference via `final_xgb_model.json`.
+2. **Interactive Match Predictor (`MatchPredictor.jsx`)**: Designed a modern matchup simulator featuring player selection dropdowns, court classification pills, animated probability gradient bars, and dynamic matchup insights.
+3. **Environment Standardization**: Extracted clean dependency configurations into `requirements.txt` and verified end-to-end type safety and build integrity across Vite and FastAPI.
+
