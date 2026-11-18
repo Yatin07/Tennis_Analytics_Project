@@ -509,3 +509,13 @@ We integrated the finalized Margin of Victory Elo + Win % model into our product
 2. **Interactive Match Predictor (`MatchPredictor.jsx`)**: Designed a modern matchup simulator featuring player selection dropdowns, court classification pills, animated probability gradient bars, and dynamic matchup insights.
 3. **Environment Standardization**: Extracted clean dependency configurations into `requirements.txt` and verified end-to-end type safety and build integrity across Vite and FastAPI.
 
+---
+
+## 📚 Phase 17: Full-Stack Learning Curriculum & Architectural Roadmap
+To onboard and master every architectural layer of this platform from scratch, we established a conceptual learning curriculum directly mapped to our codebase:
+1. **Relational Databases (PostgreSQL & SQL)**: Schema normalization, relational constraints (Foreign Key references between `matches` and `players`), and high-performance aggregations (`GROUP BY`, `COUNT`, `MAX`) queried in milliseconds via SQLAlchemy.
+2. **Backend API Engineering (FastAPI & Pydantic)**: Request/Response serialization, asynchronous ASGI routing, and decoupled state hydration for sub-second ML model serving (`/api/predict`).
+3. **Reactive UI & Data Visualization (React 19, Vite, Recharts)**: Single-page application lifecycle, dynamic state management (`useState`, `useEffect`), client-side routing (`react-router-dom`), and fluid probability gauge animations.
+4. **Machine Learning for Tabular Dynamics (XGBoost & Dynamic Elo)**: Preventing time-series lookahead leakage, implementing Kovalchik dynamic K-factors, surface-specific rating blending, and evaluating calibration curves against academic benchmarks.
+
+
