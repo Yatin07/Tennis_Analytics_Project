@@ -518,4 +518,13 @@ To onboard and master every architectural layer of this platform from scratch, w
 3. **Reactive UI & Data Visualization (React 19, Vite, Recharts)**: Single-page application lifecycle, dynamic state management (`useState`, `useEffect`), client-side routing (`react-router-dom`), and fluid probability gauge animations.
 4. **Machine Learning for Tabular Dynamics (XGBoost & Dynamic Elo)**: Preventing time-series lookahead leakage, implementing Kovalchik dynamic K-factors, surface-specific rating blending, and evaluating calibration curves against academic benchmarks.
 
+---
+
+## ⚡ Phase 18: Production Cold-Start Handling & Feature Alignment
+Serving machine learning predictions in real-time requires deterministic fallback mechanisms for sparse or unobserved historical records:
+1. **Neutral Bayesian Priors**: When a player has no recorded matches in the historical window (or 0 matches on a specific surface like Grass), their Elo defaults to the neutral baseline `1500`, and their rolling win percentage defaults to `0.50` (50% uninformative prior).
+2. **Numerical Rank Penalties**: Unranked or emerging players without an active ATP standing receive a fallback rank of `9999`, preserving the tree split monotonicity without triggering `NaN` errors.
+3. **Strict Column Schema Enforcement**: The inference feature vector is constructed using explicit column ordering identical to the training matrix (`p1_rank`, `p2_rank`, `p1_blended_elo`, `p2_blended_elo`, `p1_recent_win_pct`, `p2_recent_win_pct`, `p1_surface_win_pct`, `p2_surface_win_pct`), preventing silent column transposition bugs during tree evaluation.
+
+
 
