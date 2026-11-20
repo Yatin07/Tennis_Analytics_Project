@@ -526,5 +526,14 @@ Serving machine learning predictions in real-time requires deterministic fallbac
 2. **Numerical Rank Penalties**: Unranked or emerging players without an active ATP standing receive a fallback rank of `9999`, preserving the tree split monotonicity without triggering `NaN` errors.
 3. **Strict Column Schema Enforcement**: The inference feature vector is constructed using explicit column ordering identical to the training matrix (`p1_rank`, `p2_rank`, `p1_blended_elo`, `p2_blended_elo`, `p1_recent_win_pct`, `p2_recent_win_pct`, `p1_surface_win_pct`, `p2_surface_win_pct`), preventing silent column transposition bugs during tree evaluation.
 
+---
+
+## 🎨 Phase 19: Frontend UX Patterns & Probability Visualization Dynamics
+Designing the Match Predictor interface required translating raw machine learning probabilities into an intuitive, responsive user experience:
+1. **Defensive Form Validation**: Client-side guard rails intercept invalid selections (such as pitting a player against themselves, `p1_id === p2_id`) before initiating unnecessary backend network roundtrips.
+2. **Cubic-Bezier Probability Animation**: Implementing smooth fluid width transitions on gradient probability fills using `cubic-bezier(0.2, 0.8, 0.2, 1)` to visualize model confidence dynamically without jarring layout jumps.
+3. **Adaptive Breakpoint Architecture**: Utilizing CSS Flexbox media queries (`@media (max-width: 768px)`) to automatically reflow horizontal Head-to-Head selection cards into vertical stacks on smaller viewports, ensuring full cross-device responsiveness.
+
+
 
 
